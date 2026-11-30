@@ -1,0 +1,30 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA (se versiona solo la configuración básica del proyecto)
+.idea/*
+!.idea/misc.xml
+!.idea/encodings.xml
+!.idea/compiler.xml
+!.idea/.gitignore
+*.iml
+out/
+
+# NetBeans / Eclipse / VS Code
+nbproject/private/
+build/
+dist/
+.classpath
+.project
+.settings/
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Configuración local / credenciales
+.env
+application-local.properties
+*.log
