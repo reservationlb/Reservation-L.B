@@ -1,0 +1,454 @@
+:root {
+    --vino-primario: #5C1D24;
+    --vino-oscuro: #3B1217;
+    --vino-hover: #4A161C;
+    --dorado-acento: #C19A6B;
+    --dorado-hover: #A37F53;
+    --crema-fondo: #FAF6F0;
+    --crema-card: #FFFFFF;
+    --texto-oscuro: #2B2B2B;
+    --texto-gris: #666666;
+    --borde: #EAEAEA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #F8F9FA;
+}
+
+.nav-cliente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--borde);
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vino-primario);
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--dorado-acento);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+}
+
+.btn-nav-user {
+    margin-right: 15px;
+    font-weight: 600;
+    color: var(--vino-primario);
+}
+
+.btn-primary {
+    background-color: var(--vino-primario);
+    color: #FFFFFF;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-primary:hover {
+    background-color: var(--vino-hover);
+}
+
+.btn-nav-salir {
+    padding: 0.4rem 1rem;
+}
+
+.btn-secundario {
+    background-color: #EAEAEA;
+    color: var(--texto-oscuro);
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-gold {
+    background-color: var(--dorado-acento);
+    color: #FFFFFF;
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-gold:hover {
+    background-color: var(--dorado-hover);
+}
+
+
+.wizard-progreso {
+    max-width: 800px;
+    margin: 1.5rem auto 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding: 0 1rem;
+}
+
+.wizard-progreso span {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    background: #EAEAEA;
+    color: var(--texto-gris);
+    font-weight: 600;
+}
+
+.wizard-progreso span.activo {
+    background: var(--vino-primario);
+    color: #fff;
+}
+
+.wizard-container {
+    max-width: 800px;
+    margin: 1.5rem auto 3rem;
+    background-color: var(--crema-card);
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    border: 1px solid var(--borde);
+}
+
+.wizard-title {
+    text-align: center;
+    font-size: 2rem;
+    color: var(--vino-primario);
+    margin-bottom: 0.5rem;
+    font-family: 'Playfair Display', serif;
+}
+
+.wizard-subtitle {
+    text-align: center;
+    color: var(--texto-gris);
+    margin-bottom: 2rem;
+}
+
+.wizard-error {
+    background: #FBE7E9;
+    color: #8A1F2A;
+    border: 1px solid #F2C4C9;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.option-card {
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: 0.15s;
+    background: #FFFFFF;
+    text-align: left;
+}
+
+.option-card:hover {
+    border-color: var(--dorado-acento);
+}
+
+.option-card.seleccionada {
+    border-color: var(--vino-primario);
+    background: #FBF4F0;
+}
+
+.option-card h3 {
+    margin: 0 0 0.4rem;
+    color: var(--vino-primario);
+    font-size: 1.05rem;
+}
+
+.option-card p {
+    margin: 0 0 0.6rem;
+    color: var(--texto-gris);
+    font-size: 0.85rem;
+}
+
+.option-card .valor {
+    font-weight: 700;
+    color: var(--dorado-hover);
+}
+
+.color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.wizard-aviso {
+    background: #FFF6E0;
+    color: #7A5200;
+    border: 1px solid #F1D79A;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.wizard-aviso[hidden] {
+    display: none;
+}
+
+.color-contador {
+    text-align: center;
+    color: var(--texto-gris);
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+}
+
+.color-swatch {
+    position: relative;
+    display: block;
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    padding: 1rem 0.6rem;
+    text-align: center;
+    cursor: pointer;
+    background: #fff;
+}
+
+.color-swatch input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.color-swatch:focus-within {
+    outline: 2px solid var(--dorado-acento);
+    outline-offset: 2px;
+}
+
+.color-swatch.seleccionada {
+    border-color: var(--vino-primario);
+    background: #FBF4F0;
+}
+
+.color-circulo {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    margin: 0 auto 0.5rem;
+    border: 1px solid rgba(0,0,0,0.15);
+}
+
+.color-swatch span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-oscuro);
+}
+
+textarea.input-control {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 90px;
+}
+
+.resumen-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.2rem;
+}
+
+.resumen-tabla td {
+    padding: 0.6rem 0.2rem;
+    border-bottom: 1px solid var(--borde);
+    font-size: 0.92rem;
+    color: var(--texto-oscuro);
+}
+
+.resumen-tabla td.monto {
+    text-align: right;
+    font-weight: 600;
+}
+
+.resumen-tabla tr.total td {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--vino-primario);
+    border-top: 2px solid var(--vino-primario);
+    border-bottom: none;
+}
+
+.resumen-seccion-titulo {
+    font-weight: 700;
+    color: var(--vino-primario);
+    margin: 1.2rem 0 0.4rem;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+select.input-control, input.input-control {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+
+.factura-box {
+    border: 1px dashed var(--borde);
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+
+.factura-header {
+    text-align: center;
+    margin-bottom: 1.2rem;
+}
+
+.factura-header h2 {
+    color: var(--vino-primario);
+    font-family: 'Playfair Display', serif;
+    margin: 0.2rem 0;
+}
+
+.factura-linea {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #F3F3F3;
+}
+
+@media print {
+    .nav-cliente, .wizard-progreso, .wizard-actions, .no-print {
+        display: none !important;
+    }
+    .wizard-container {
+        box-shadow: none;
+        border: none;
+    }
+}
+
+.wizard-aviso-personas {
+    background: #F4ECE1;
+    color: #6B4F2C;
+    border: 1px solid #E2D3BF;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wizard-aviso-personas.destacado {
+    background: #FBE7E9;
+    color: #8A1F2A;
+    border-color: #F2C4C9;
+    font-weight: 600;
+}
+
+.wizard-progreso a {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    background: #F4ECE1;
+    color: var(--vino-primario);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--dorado-acento);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wizard-progreso a:hover {
+    background: var(--dorado-acento);
+    color: #fff;
+}
+
+.resumen-tabla td.editar {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+    padding-left: 0.8rem;
+}
+
+.resumen-editar {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--vino-primario);
+    text-decoration: none;
+    border: 1px solid var(--dorado-acento);
+    border-radius: 20px;
+    padding: 0.2rem 0.7rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.resumen-editar:hover {
+    background: var(--dorado-acento);
+    color: #fff;
+}
+
+/* ---------- Carrusel de métodos de pago ---------- */
+.pago-carrusel-wrap { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem; }
+.pago-carrusel { display: flex; gap: 1rem; flex: 1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 0.5rem 0.25rem; }
+.pago-card { position: relative; flex: 0 0 190px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; padding: 1rem 0.8rem; background: #FFFFFF; border: 2px solid var(--borde); border-radius: 12px; cursor: pointer; transition: 0.15s; }
+.pago-card:hover { border-color: var(--dorado-acento); }
+.pago-card.seleccionada { border-color: var(--vino-primario); background: #FBF4F0; box-shadow: 0 4px 12px rgba(92, 29, 36, 0.12); }
+.pago-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.pago-card:focus-within { outline: 2px solid var(--dorado-acento); outline-offset: 2px; }
+.pago-icono { font-size: 2rem; line-height: 1; }
+.pago-titulo { color: var(--vino-primario); font-size: 0.95rem; }
+.pago-detalle { color: var(--texto-gris); font-size: 0.78rem; line-height: 1.3; }
+.pago-datos { font-weight: 700; font-size: 0.82rem; color: var(--texto-oscuro); word-break: break-word; }
+.pago-flecha { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--borde); background: #FFFFFF; color: var(--vino-primario); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.pago-flecha:hover { background: #FBF4F0; }
+.pago-atajos { display: flex; gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
+.pago-atajos button { border: 1px solid var(--dorado-acento); background: #FFFFFF; color: var(--dorado-hover); border-radius: 999px; padding: 0.3rem 1rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.pago-atajos button:hover { background: var(--dorado-acento); color: #FFFFFF; }
+.pago-ayuda { display: block; font-size: 0.8rem; color: var(--texto-gris); margin: 0.4rem 0; }
+#pagoMonto label, #pagoReferenciaBox label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+#pagoMonto[hidden], #pagoReferenciaBox[hidden], #pagoAvisoTerminar[hidden] { display: none; }

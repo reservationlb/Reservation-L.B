@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Factura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <main class="wizard-container">
+        <th:block th:if="${errorFactura != null}">
+            <div class="wizard-error" th:text="${errorFactura}"></div>
+            <a th:href="@{/PanelClienteServlet}" class="btn-gold">Ir a Mi Panel</a>
+        </th:block>
+
+        <th:block th:if="${errorFactura == null}">
+        <div class="factura-box">
+            <div class="factura-header">
+                <p style="color:var(--dorado-acento);font-weight:700;">RESERVATION L.B. — LATIN BURGER</p>
+                <h2 th:text="'Comprobante de Reserva #' + ${reserva.idReserva}"></h2>
+                <p style="color:var(--texto-gris);font-size:0.85rem;" th:text="'Fecha del evento: ' + ${reserva.fechaTexto} + ' — ' + ${reserva.horaTexto}"></p>
+            </div>
+
+            <div class="factura-linea"><span>Cliente</span><span th:text="${cliente != null ? cliente.nombre + ' ' + cliente.apellido : '-'}"></span></div>
+            <div class="factura-linea"><span>Documento</span><span th:text="${cliente != null ? cliente.numeroDocumento : '-'}"></span></div>
+            <div class="factura-linea"><span>Teléfono</span><span th:text="${cliente != null ? cliente.telefono : '-'}"></span></div>
+            <div class="factura-linea"><span>Tipo de evento</span><span th:text="${evento != null ? evento.nombreEvento : '-'}"></span></div>
+            <div class="factura-linea"><span>Número de personas</span><span th:text="${reserva.numeroPersona}"></span></div>
+            <div class="factura-linea"><span>Decoración</span><span th:text="${decoracion != null ? decoracion.nombreDecoracion : '-'}"></span></div>
+            <div class="factura-linea"><span>Color del evento</span><span th:text="${reserva.colorEvento != null ? reserva.colorEvento : '-'}"></span></div>
+            <div class="factura-linea"><span>Estado de la reserva</span><span th:text="${reserva.estado}"></span></div>
+
+            <p class="resumen-seccion-titulo">Platos del pedido</p>
+            <div class="factura-linea" th:each="it : ${items}">
+                <span th:text="${it.nombreProducto} + ' (x' + ${it.cantidad} + ')'"></span>
+                <span th:text="'$' + ${@formato.moneda(it.subtotal)}"></span>
+            </div>
+
+            <th:block th:if="${reserva.comentarios != null and !#strings.isEmpty(#strings.trim(reserva.comentarios))}">
+            <p class="resumen-seccion-titulo">Comentarios</p>
+            <p style="font-size:0.85rem;color:var(--texto-oscuro);" th:text="${reserva.comentarios}"></p>
+            </th:block>
+
+            <p class="resumen-seccion-titulo">Total y pagos</p>
+            <div class="factura-linea"><strong>Total del evento</strong><strong th:text="'$' + ${@formato.moneda(reserva.valorReserva)}"></strong></div>
+            <div class="factura-linea" th:each="a : ${abonos}">
+                <span th:text="'Abono registrado — ' + ${a.medioPago}"></span>
+                <span th:text="'$' + ${@formato.moneda(a.valorAbono)}"></span>
+            </div>
+        </div>
+
+        <div class="wizard-actions no-print">
+            <a th:href="@{/PanelClienteServlet}" class="btn-secundario">Ir a Mi Panel</a>
+            <button type="button" class="btn-gold" onclick="window.print()">Descargar / Imprimir</button>
+        </div>
+        </th:block>
+    </main>
+
+</body>
+</html>

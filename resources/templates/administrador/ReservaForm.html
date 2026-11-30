@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Nuevo Pedido (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>+ Nuevo Pedido</h1>
+        <p class="admin-subtitle">Registra una reserva a nombre de un cliente (existente o nuevo).</p>
+
+        <div class="alerta-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <form th:action="@{/AdminReservaFormServlet}" method="POST">
+            <div class="admin-panel">
+                <h2 style="margin-bottom:1rem;">Datos del cliente</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" name="nombre" placeholder="Solo si es cliente nuevo">
+                    </div>
+                    <div class="form-group">
+                        <label>Apellido</label>
+                        <input type="text" name="apellido">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de documento</label>
+                        <select name="tipoDocumentoId">
+                            <option th:each="td : ${tiposDocumento}" th:value="${td.idTipoDocumento}" th:text="${td.descripcion}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número de documento *</label>
+                        <input type="text" name="numeroDocumento" required placeholder="Si ya existe, se reutiliza el cliente">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <input type="text" name="direccion">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" name="telefono">
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <h2 style="margin-bottom:1rem;">Datos del evento</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Día disponible *</label>
+                        <select name="idDisponibilidad" required>
+                            <option value="">Selecciona...</option>
+                            <option th:each="d : ${disponibles}" th:value="${d.idDisponibilidad}" th:text="${d.fechaTexto}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hora del evento *</label>
+                        <input type="time" name="hora" required min="08:00" max="22:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Número de personas *</label>
+                        <input type="number" min="1" name="numeroPersonas" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de evento *</label>
+                        <select name="idTipoEvento" required>
+                            <option value="">Selecciona...</option>
+                            <option th:each="te : ${eventos}" th:value="${te.idTipoEvento}" th:text="${te.nombreEvento} + ' ($' + ${@formato.moneda(te.valorEvento)} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Decoración *</label>
+                        <select name="idTipoDecoracion" required>
+                            <option value="">Selecciona...</option>
+                            <option th:each="td : ${decoraciones}" th:value="${td.idTipoDecoracion}" th:text="${td.nombreDecoracion} + ' ($' + ${@formato.moneda(td.valorDecoracion)} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Color del evento</label>
+                        <select name="color">
+                            <option th:each="c : ${colores}" th:value="${c.nombre}" th:text="${c.nombre}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Comentarios adicionales</label>
+                        <textarea name="comentarios" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <h2 style="margin-bottom:1rem;">Menú del pedido</h2>
+                <input type="hidden" name="carritoData" id="carritoDataInput">
+                <table class="admin-tabla">
+                    <thead><tr><th>Plato</th><th>Categoría</th><th>Precio</th><th>Sabor</th><th>Cantidad</th></tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${productos}">
+                            <td th:text="${p.nombre}"></td>
+                            <td th:text="${nombresCategoria.getOrDefault(p.idCategoria, '')}"></td>
+                            <td th:text="'$' + ${@formato.moneda(p.precio)}"></td>
+                            <td th:with="opciones=${@sabores.deDescripcion(p.descripcion)}">
+                                <select class="sabor-plato" th:if="${!opciones.isEmpty()}" th:attr="data-id=${p.idProducto}">
+                                    <option value="">Elige un sabor</option>
+                                    <option th:each="s : ${opciones}" th:value="${s}" th:text="${s}"></option>
+                                </select>
+                                <span th:if="${opciones.isEmpty()}" style="color:var(--texto-gris);">—</span>
+                            </td>
+                            <td><input type="number" min="0" value="0" class="cantidad-plato" th:attr="data-id=${p.idProducto}" style="width:70px;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="wizard-actions" style="max-width:100%;">
+                <a th:href="@{/AdminReservasServlet}" class="btn-mini secundario">Cancelar</a>
+                <button type="submit" class="btn-guardar" onclick="return armarCarrito();">Registrar pedido</button>
+            </div>
+        </form>
+
+    </main>
+</div>
+
+<script>
+    function armarCarrito() {
+        var pares = [];
+        var falta = null;
+        document.querySelectorAll('.cantidad-plato').forEach(function (input) {
+            var cantidad = parseInt(input.value, 10);
+            if (cantidad > 0) {
+                var id = input.getAttribute('data-id');
+                var selector = document.querySelector('.sabor-plato[data-id="' + id + '"]');
+                if (selector && !selector.value) { falta = falta || selector; return; }
+                pares.push(id + ':' + cantidad + (selector ? ':' + encodeURIComponent(selector.value) : ''));
+            }
+        });
+        if (falta) {
+            alert('Elige el sabor de los platos que lo requieren.');
+            falta.focus();
+            return false;
+        }
+        document.getElementById('carritoDataInput').value = pares.join(',');
+        return true;
+    }
+</script>
+</body>
+</html>

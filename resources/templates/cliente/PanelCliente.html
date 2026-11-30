@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Mi Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/PanelCliente.css}">
+</head>
+<body th:with="usuario=${session.usuarioLogueado}">
+
+    <header class="nav-cliente">
+        <a th:href="@{/}" class="logo">Reservation <span>L.B.</span></a>
+        <div class="nav-actions">
+            <span class="btn-nav-user" th:text="'Hola, ' + ${usuario != null ? usuario.nombre : 'Cliente'}">Hola, Cliente</span>
+            <a th:href="@{/LogoutServlet}" class="btn-primary">Salir</a>
+        </div>
+    </header>
+
+    <section class="panel-bienvenida">
+        <div>
+            <h1 th:text="'Bienvenido, ' + ${usuario != null ? usuario.nombre + ' ' + usuario.apellido : 'Cliente'}">Bienvenido, Cliente</h1>
+            <p>Este es tu panel — aquí puedes ver el estado de todas tus reservas en Latin Burger.</p>
+        </div>
+        <a th:href="@{/Reservar}" class="btn-nueva-reserva">+ Hacer una nueva reserva</a>
+    </section>
+
+    <h2 style="max-width:1100px;margin:0 auto;padding:0 1.5rem;color:var(--vino-primario);font-family:'Playfair Display',serif;">Mis reservas</h2>
+
+    <div class="panel-vacio" th:if="${tarjetas == null or tarjetas.isEmpty()}">
+        <p>Todavía no tienes reservas registradas. Usa el botón «Hacer una nueva reserva» para crear la primera.</p>
+    </div>
+
+    <div class="panel-container" th:unless="${tarjetas == null or tarjetas.isEmpty()}">
+        <article class="reserva-card" th:each="t : ${tarjetas}"
+                 th:with="r=${t['reserva']}, evento=${t['evento']}, decoracion=${t['decoracion']}, tipoMenu=${t['tipoMenu']},
+                          colores=${t['colores']}, productos=${t['productos']}, abonos=${t['abonos']},
+                          totalAbonado=${t['totalAbonado']}, saldoPendiente=${t['saldoPendiente']},
+                          saldado=${t['saldoPendiente'] == null or t['saldoPendiente'].signum() <= 0}">
+            <div class="reserva-card-header">
+                <span class="numero" th:text="'Reserva #' + ${#numbers.formatInteger(r.idReserva, 3, 'NONE')}"></span>
+                <span class="badge-estado" th:classappend="${@formato.claseEstadoCliente(r.estado)}" th:text="${r.estado}"></span>
+            </div>
+            <div class="reserva-card-body">
+
+                <div class="reserva-datos-rapidos">
+                    <span th:text="'•  ' + ${r.fechaTexto}"></span>
+                    <span th:text="'•  ' + ${r.horaTexto}"></span>
+                    <span th:text="'•  ' + ${r.numeroPersona} + ' personas'"></span>
+                </div>
+
+                <div class="reserva-seccion">
+                    <span class="titulo-seccion">• Evento</span>
+                    <span class="valor-principal" th:text="${evento != null ? evento.nombreEvento : '-'}"></span>
+                    <span class="detalle-secundario" th:text="'Valor del evento: $' + ${evento != null ? @formato.moneda(evento.valorEvento) : '0'}"></span>
+                </div>
+
+                <div class="reserva-seccion">
+                    <span class="titulo-seccion">• Color</span>
+                    <span class="color-chip" th:each="c : ${colores}">
+                        <span class="color-circulo-chip" th:if="${c.codigoHex != null}" th:style="'background:' + ${c.codigoHex} + ';'"></span>
+                        <th:block th:text="${c.nombre}"></th:block>
+                    </span>
+                    <span class="color-chip" th:if="${colores == null or colores.isEmpty()}" th:text="${r.colorEvento != null and !#strings.isEmpty(r.colorEvento) ? r.colorEvento : 'Sin definir'}"></span>
+                </div>
+
+                <div class="reserva-seccion">
+                    <span class="titulo-seccion">• Menú</span>
+                    <span class="valor-principal" th:text="${tipoMenu != null ? tipoMenu.nombreMenu : '-'}"></span>
+                    <span class="detalle-secundario" th:text="'$' + ${tipoMenu != null ? @formato.moneda(tipoMenu.valorMenu) : '0'}"></span>
+                </div>
+
+                <div class="reserva-seccion">
+                    <span class="titulo-seccion">• Decoración</span>
+                    <span class="valor-principal" th:text="${decoracion != null ? decoracion.nombreDecoracion : '-'}"></span>
+                    <span class="detalle-secundario" th:text="'$' + ${decoracion != null ? @formato.moneda(decoracion.valorDecoracion) : '0'}"></span>
+                </div>
+
+                <div class="reserva-seccion" th:if="${productos != null and !productos.isEmpty()}">
+                    <span class="titulo-seccion">• Productos adicionales</span>
+                    <ul class="lista-productos">
+                        <li th:each="p : ${productos}">
+                            <span th:text="${p.cantidad} + ' × ' + ${p.nombreProducto}"></span>
+                            <span th:text="'$' + ${@formato.moneda(p.subtotal)}"></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="reserva-seccion" th:if="${r.comentarios != null and !#strings.isEmpty(#strings.trim(r.comentarios))}">
+                    <span class="titulo-seccion">• Comentarios</span>
+                    <span class="detalle-secundario" th:text="${r.comentarios}"></span>
+                </div>
+
+                <div class="reserva-resumen">
+                    <div class="fila total"><span>$ Total</span><span th:text="'$' + ${@formato.moneda(r.valorReserva)}"></span></div>
+                    <th:block th:if="${abonos != null and !abonos.isEmpty()}">
+                    <div class="fila"><span>Abonado</span><span th:text="'$' + ${@formato.moneda(totalAbonado)}"></span></div>
+                    <div class="fila detalle-secundario" th:each="a : ${abonos}"><span th:text="${a.medioPago} + ' — ' + ${@formato.fechaHora(a.fechaAbono)}"></span><span th:text="'$' + ${@formato.moneda(a.valorAbono)}"></span></div>
+                    </th:block>
+                    <div class="fila saldo" th:classappend="${saldado} ? 'pagado'">
+                        <span th:text="${saldado ? 'Saldo' : 'Saldo pendiente'}"></span>
+                        <span th:text="${saldado ? 'Pagado ✓' : '$' + @formato.moneda(saldoPendiente)}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="reserva-card-footer">
+                <a th:href="@{/FacturaServlet(id=${r.idReserva})}" class="btn-ver-factura">Ver factura</a>
+            </div>
+        </article>
+    </div>
+
+</body>
+</html>

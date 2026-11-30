@@ -1,0 +1,279 @@
+:root {
+    --vino-primario: #5C1D24;
+    --vino-oscuro: #3B1217;
+    --vino-hover: #4A161C;
+    --dorado-acento: #C19A6B;
+    --dorado-hover: #A37F53;
+    --crema-fondo: #FAF6F0;
+    --crema-card: #FFFFFF;
+    --texto-oscuro: #2B2B2B;
+    --texto-gris: #666666;
+    --borde: #EAEAEA;
+    --verde-ok: #2E7D46;
+    --azul-info: #29498C;
+    --rojo-alerta: #B3261E;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--crema-fondo);
+    color: var(--texto-oscuro);
+}
+
+
+.nav-cliente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--borde);
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vino-primario);
+    text-decoration: none;
+}
+
+.logo span { color: var(--dorado-acento); }
+
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+
+.btn-nav-user { font-weight: 600; color: var(--vino-primario); }
+
+.btn-primary {
+    background-color: var(--vino-primario);
+    color: #FFFFFF;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn-primary:hover { background-color: var(--vino-hover); }
+
+.panel-bienvenida {
+    max-width: 1100px;
+    margin: 2rem auto 1rem;
+    padding: 0 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.panel-bienvenida h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--vino-primario);
+    font-size: 2rem;
+    margin: 0 0 0.2rem;
+}
+
+.panel-bienvenida p {
+    color: var(--texto-gris);
+    margin: 0;
+}
+
+.btn-nueva-reserva {
+    background-color: var(--dorado-acento);
+    color: #fff;
+    padding: 0.8rem 1.6rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(193, 154, 107, 0.35);
+}
+
+.btn-nueva-reserva:hover { background-color: var(--dorado-hover); }
+
+panel-container {
+    max-width: 1100px;
+    margin: 0 auto 3rem;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1.5rem;
+}
+
+.panel-vacio {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed var(--borde);
+    border-radius: 12px;
+    color: var(--texto-gris);
+}
+
+
+.reserva-card {
+    background: var(--crema-card);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.reserva-card-header {
+    background: var(--vino-primario);
+    color: #fff;
+    padding: 1rem 1.3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.reserva-card-header .numero {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.badge-estado {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-Pendiente { background: #FCEFD8; color: #8A5A00; }
+.badge-Confirmada { background: #E1F0E5; color: var(--verde-ok); }
+.badge-En_preparacion { background: #E4ECFB; color: var(--azul-info); }
+.badge-Entregada { background: #E1F0E5; color: var(--verde-ok); }
+.badge-Cancelada { background: #FBE7E9; color: var(--rojo-alerta); }
+
+.reserva-card-body { padding: 1.3rem; display: flex; flex-direction: column; gap: 0.9rem; }
+
+.reserva-datos-rapidos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--texto-oscuro);
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.reserva-datos-rapidos span { display: flex; align-items: center; gap: 0.3rem; }
+
+.reserva-seccion { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.reserva-seccion .titulo-seccion {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--dorado-hover);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.reserva-seccion .valor-principal {
+    font-weight: 700;
+    color: var(--vino-primario);
+    font-size: 0.98rem;
+}
+
+.reserva-seccion .detalle-secundario {
+    font-size: 0.82rem;
+    color: var(--texto-gris);
+}
+
+.color-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1rem;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.color-circulo-chip {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.15);
+    display: inline-block;
+}
+
+.lista-productos {
+    list-style: none;
+    margin: 0.2rem 0 0;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--texto-oscuro);
+}
+
+.lista-productos li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    border-bottom: 1px dashed var(--borde);
+}
+
+.lista-productos li:last-child { border-bottom: none; }
+
+.reserva-resumen {
+    background: var(--crema-fondo);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+}
+
+.reserva-resumen .fila {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+}
+
+.reserva-resumen .fila.total {
+    font-weight: 700;
+    color: var(--vino-primario);
+    font-size: 1rem;
+    border-top: 1px solid var(--borde);
+    padding-top: 0.4rem;
+    margin-top: 0.2rem;
+}
+
+.reserva-resumen .fila.saldo { color: var(--rojo-alerta); font-weight: 700; }
+.reserva-resumen .fila.saldo.pagado { color: var(--verde-ok); }
+
+.reserva-card-footer {
+    padding: 1rem 1.3rem;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-ver-factura {
+    color: var(--vino-primario);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    border: 1px solid var(--vino-primario);
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+}
+
+.btn-ver-factura:hover { background: var(--vino-primario); color: #fff; }
+
+@media (max-width: 700px) {
+    .panel-bienvenida { flex-direction: column; align-items: flex-start; }
+}

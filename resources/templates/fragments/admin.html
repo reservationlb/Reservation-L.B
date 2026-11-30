@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Reservation L.B. - ' + ${titulo}">Reservation L.B.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/administrador/Admin.css}">
+</head>
+<body>
+
+<header class="admin-nav" th:fragment="nav">
+    <a th:href="@{/AdminDashboardServlet}" class="logo">Reservation <span>L.B.</span></a>
+    <div class="admin-nav-actions">
+        <span class="rol-badge">ADMIN</span>
+        <span class="nombre" th:text="${session.nombreCliente != null ? session.nombreCliente : 'Administrador'}">Administrador</span>
+        <a th:href="@{/LogoutServlet}" class="salir">Salir</a>
+    </div>
+</header>
+
+<aside class="admin-sidebar" th:fragment="sidebar(seccion)">
+    <a th:href="@{/AdminDashboardServlet}" th:class="${seccion == 'dashboard'} ? 'activo' : ''">Dashboard</a>
+    <a th:href="@{/AdminReservasServlet}" th:class="${seccion == 'reservas'} ? 'activo' : ''">Reservas</a>
+    <a th:href="@{/AdminDisponibilidadServlet}" th:class="${seccion == 'disponibilidad'} ? 'activo' : ''">Disponibilidad</a>
+    <a th:href="@{/AdminMenuServlet}" th:class="${seccion == 'menu'} ? 'activo' : ''">Menú</a>
+    <a th:href="@{/AdminCatalogosServlet}" th:class="${seccion == 'catalogos'} ? 'activo' : ''">Catálogos</a>
+    <a th:href="@{/AdminUsuariosServlet}" th:class="${seccion == 'usuarios'} ? 'activo' : ''">Usuarios</a>
+    <a th:href="@{/AdminAbonosServlet}" th:class="${seccion == 'abonos'} ? 'activo' : ''">Abonos</a>
+    <a th:href="@{/AdminReportesServlet}" th:class="${seccion == 'reportes'} ? 'activo' : ''">Reportes</a>
+</aside>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="nav-cliente" th:fragment="nav">
+    <a th:href="@{/}" class="logo">Reservation <span>L.B</span></a>
+    <div class="nav-actions">
+        <span class="btn-nav-user" th:text="'Cliente (' + ${session.nombreUsuario != null ? session.nombreUsuario : (session.nombreCliente != null ? session.nombreCliente : 'Usuario')} + ')'">Cliente (Usuario)</span>
+        <a th:href="@{/LogoutServlet}" class="btn-primary btn-nav-salir">Salir</a>
+    </div>
+</header>
+
+<div class="wizard-progreso" th:fragment="progreso(paso)">
+    <a th:if="${paso != 1 and true}" th:href="@{/DisponibilidadServlet}">1. Disponibilidad</a>
+    <span th:unless="${paso != 1 and true}" th:classappend="${paso == 1} ? 'activo'">1. Disponibilidad</span>
+    <a th:if="${paso != 2 and session.reservaFecha != null}" th:href="@{/EventoServlet}">2. Tipo de Evento</a>
+    <span th:unless="${paso != 2 and session.reservaFecha != null}" th:classappend="${paso == 2} ? 'activo'">2. Tipo de Evento</span>
+    <a th:if="${paso != 3 and session.reservaIdTipoEvento != null}" th:href="@{/DecoracionServlet}">3. Decoración</a>
+    <span th:unless="${paso != 3 and session.reservaIdTipoEvento != null}" th:classappend="${paso == 3} ? 'activo'">3. Decoración</span>
+    <a th:if="${paso != 4 and session.reservaIdTipoDecoracion != null}" th:href="@{/ColorServlet}">4. Color</a>
+    <span th:unless="${paso != 4 and session.reservaIdTipoDecoracion != null}" th:classappend="${paso == 4} ? 'activo'">4. Color</span>
+    <a th:if="${paso != 5 and session.reservaColor != null}" th:href="@{/MenuServlet}">5. Menú</a>
+    <span th:unless="${paso != 5 and session.reservaColor != null}" th:classappend="${paso == 5} ? 'activo'">5. Menú</span>
+    <a th:if="${paso != 6 and session.carritoProductos != null and !session.carritoProductos.isEmpty()}" th:href="@{/ResumenServlet}">6. Resumen</a>
+    <span th:unless="${paso != 6 and session.carritoProductos != null and !session.carritoProductos.isEmpty()}" th:classappend="${paso == 6} ? 'activo'">6. Resumen</span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Catálogos (Admin)')}"></head>
+<body th:with="tipoActivo=${tipoActivo != null ? tipoActivo : 'evento'}">
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Catálogos</h1>
+        <p class="admin-subtitle">Tipos de evento, decoraciones y colores que el cliente ve al armar su reserva.</p>
+
+        <div class="alerta-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <div style="display:flex; gap:0.5rem; margin-bottom:1.2rem;">
+            <a th:href="@{/AdminCatalogosServlet(tipo='evento')}" class="btn-mini" th:classappend="${tipoActivo == 'evento'} ? '' : 'secundario'">Tipos de Evento</a>
+            <a th:href="@{/AdminCatalogosServlet(tipo='decoracion')}" class="btn-mini" th:classappend="${tipoActivo == 'decoracion'} ? '' : 'secundario'">Decoraciones</a>
+            <a th:href="@{/AdminCatalogosServlet(tipo='color')}" class="btn-mini" th:classappend="${tipoActivo == 'color'} ? '' : 'secundario'">Colores</a>
+        </div>
+
+        <!-- ===================== TIPOS DE EVENTO ===================== -->
+        <th:block th:if="${tipoActivo == 'evento'}">
+        <div class="admin-panel">
+            <h2 style="margin-bottom:1rem;" th:text="${eventoEditar != null ? 'Editar tipo de evento' : 'Agregar tipo de evento'}"></h2>
+            <form th:action="@{/AdminCatalogosServlet}" method="POST" class="form-grid">
+                <input type="hidden" name="tipo" value="evento">
+                <input type="hidden" name="accion" value="guardar">
+                <input type="hidden" name="id" th:value="${eventoEditar != null ? eventoEditar.idTipoEvento : 0}">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" required th:value="${eventoEditar != null ? eventoEditar.nombreEvento : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Valor</label>
+                    <input type="number" step="1" min="0" name="valor" required th:value="${eventoEditar != null ? eventoEditar.valorEvento : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Imagen (ruta relativa, opcional)</label>
+                    <input type="text" name="imagen" placeholder="Imagenes/cumpleanos.jpg" th:value="${(eventoEditar != null and eventoEditar.imagen != null) ? eventoEditar.imagen : ''}">
+                </div>
+                <div class="form-group full-width">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="2" th:text="${eventoEditar != null and eventoEditar.descripcion != null ? eventoEditar.descripcion : ''}"></textarea>
+                </div>
+                <div class="full-width">
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                    <a th:if="${eventoEditar != null}" th:href="@{/AdminCatalogosServlet(tipo='evento')}" class="btn-mini secundario" style="margin-left:0.6rem;">Cancelar edición</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-panel">
+            <table class="admin-tabla">
+                <thead><tr><th>Nombre</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    <tr th:each="te : ${eventos}">
+                        <td th:text="${te.nombreEvento}"></td>
+                        <td th:text="'$' + ${@formato.moneda(te.valorEvento)}"></td>
+                        <td><span class="badge" th:classappend="${te.activo} ? 'badge-activo' : 'badge-inactivo'" th:text="${te.activo} ? 'Activo' : 'Oculto'"></span></td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/AdminCatalogosServlet(tipo='evento',editar=${te.idTipoEvento})}" class="btn-mini secundario">Editar</a>
+                            <form th:action="@{/AdminCatalogosServlet}" method="POST">
+                                <input type="hidden" name="tipo" value="evento">
+                                <input type="hidden" name="accion" value="cambiarActivo">
+                                <input type="hidden" name="id" th:value="${te.idTipoEvento}">
+                                <input type="hidden" name="activo" th:value="${te.activo} ? '0' : '1'">
+                                <button type="submit" class="btn-mini" th:classappend="${te.activo} ? 'peligro' : ''" th:text="${te.activo} ? 'Ocultar' : 'Mostrar'"></button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </th:block>
+
+        <!-- ===================== DECORACIONES ===================== -->
+        <th:block th:if="${tipoActivo == 'decoracion'}">
+        <div class="admin-panel">
+            <h2 style="margin-bottom:1rem;" th:text="${decoracionEditar != null ? 'Editar decoración' : 'Agregar decoración'}"></h2>
+            <form th:action="@{/AdminCatalogosServlet}" method="POST" class="form-grid">
+                <input type="hidden" name="tipo" value="decoracion">
+                <input type="hidden" name="accion" value="guardar">
+                <input type="hidden" name="id" th:value="${decoracionEditar != null ? decoracionEditar.idTipoDecoracion : 0}">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" required th:value="${decoracionEditar != null ? decoracionEditar.nombreDecoracion : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Valor</label>
+                    <input type="number" step="1" min="0" name="valor" required th:value="${decoracionEditar != null ? decoracionEditar.valorDecoracion : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Imagen (ruta relativa, opcional)</label>
+                    <input type="text" name="imagen" placeholder="Imagenes/decoracion.jpg" th:value="${(decoracionEditar != null and decoracionEditar.imagen != null) ? decoracionEditar.imagen : ''}">
+                </div>
+                <div class="form-group full-width">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="2" th:text="${decoracionEditar != null and decoracionEditar.descripcion != null ? decoracionEditar.descripcion : ''}"></textarea>
+                </div>
+                <div class="full-width">
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                    <a th:if="${decoracionEditar != null}" th:href="@{/AdminCatalogosServlet(tipo='decoracion')}" class="btn-mini secundario" style="margin-left:0.6rem;">Cancelar edición</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-panel">
+            <table class="admin-tabla">
+                <thead><tr><th>Nombre</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    <tr th:each="td : ${decoraciones}">
+                        <td th:text="${td.nombreDecoracion}"></td>
+                        <td th:text="'$' + ${@formato.moneda(td.valorDecoracion)}"></td>
+                        <td><span class="badge" th:classappend="${td.activo} ? 'badge-activo' : 'badge-inactivo'" th:text="${td.activo} ? 'Activo' : 'Oculto'"></span></td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/AdminCatalogosServlet(tipo='decoracion',editar=${td.idTipoDecoracion})}" class="btn-mini secundario">Editar</a>
+                            <form th:action="@{/AdminCatalogosServlet}" method="POST">
+                                <input type="hidden" name="tipo" value="decoracion">
+                                <input type="hidden" name="accion" value="cambiarActivo">
+                                <input type="hidden" name="id" th:value="${td.idTipoDecoracion}">
+                                <input type="hidden" name="activo" th:value="${td.activo} ? '0' : '1'">
+                                <button type="submit" class="btn-mini" th:classappend="${td.activo} ? 'peligro' : ''" th:text="${td.activo} ? 'Ocultar' : 'Mostrar'"></button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </th:block>
+
+        <!-- ===================== COLORES ===================== -->
+        <th:block th:if="${tipoActivo == 'color'}">
+        <div class="admin-panel">
+            <h2 style="margin-bottom:1rem;" th:text="${colorEditar != null ? 'Editar color' : 'Agregar color'}"></h2>
+            <form th:action="@{/AdminCatalogosServlet}" method="POST" class="form-grid">
+                <input type="hidden" name="tipo" value="color">
+                <input type="hidden" name="accion" value="guardar">
+                <input type="hidden" name="id" th:value="${colorEditar != null ? colorEditar.idColor : 0}">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" required th:value="${colorEditar != null ? colorEditar.nombre : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Código de color</label>
+                    <input type="color" name="codigoHex" required th:value="${colorEditar != null ? colorEditar.codigoHex : '#C0392B'}">
+                </div>
+                <div class="form-group full-width">
+                    <label>Imagen (ruta relativa, opcional)</label>
+                    <input type="text" name="imagen" placeholder="Imagenes/color.jpg" th:value="${(colorEditar != null and colorEditar.imagen != null) ? colorEditar.imagen : ''}">
+                </div>
+                <div class="full-width">
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                    <a th:if="${colorEditar != null}" th:href="@{/AdminCatalogosServlet(tipo='color')}" class="btn-mini secundario" style="margin-left:0.6rem;">Cancelar edición</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-panel">
+            <table class="admin-tabla">
+                <thead><tr><th>Color</th><th>Nombre</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${colores}">
+                        <td><span th:style="'display:inline-block;width:24px;height:24px;border-radius:50%;background:' + ${c.codigoHex} + ';border:1px solid #ccc;'"></span></td>
+                        <td th:text="${c.nombre}"></td>
+                        <td><span class="badge" th:classappend="${c.activo} ? 'badge-activo' : 'badge-inactivo'" th:text="${c.activo} ? 'Activo' : 'Oculto'"></span></td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/AdminCatalogosServlet(tipo='color',editar=${c.idColor})}" class="btn-mini secundario">Editar</a>
+                            <form th:action="@{/AdminCatalogosServlet}" method="POST">
+                                <input type="hidden" name="tipo" value="color">
+                                <input type="hidden" name="accion" value="cambiarActivo">
+                                <input type="hidden" name="id" th:value="${c.idColor}">
+                                <input type="hidden" name="activo" th:value="${c.activo} ? '0' : '1'">
+                                <button type="submit" class="btn-mini" th:classappend="${c.activo} ? 'peligro' : ''" th:text="${c.activo} ? 'Ocultar' : 'Mostrar'"></button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </th:block>
+
+    </main>
+</div>
+</body>
+</html>

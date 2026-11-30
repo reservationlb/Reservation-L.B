@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Disponibilidad (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Disponibilidad</h1>
+        <p class="admin-subtitle">Habilita los días en los que el restaurante recibe eventos. La hora la elige el cliente al reservar.</p>
+
+        <div class="alerta-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <div class="admin-panel">
+            <h2 style="margin-bottom:1rem;">Habilitar un día</h2>
+            <form th:action="@{/AdminDisponibilidadServlet}" method="POST" class="form-grid">
+                <input type="hidden" name="accion" value="agregar">
+                <div class="form-group">
+                    <label>Fecha</label>
+                    <input type="date" name="fecha" required th:min="${hoy}">
+                </div>
+                <div class="full-width">
+                    <button type="submit" class="btn-guardar">+ Habilitar día</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header"><h2>Días habilitados</h2></div>
+            <table class="admin-tabla">
+                <thead><tr><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    <tr th:each="d : ${disponibilidades}" th:with="libre=${@disponibilidadService.esLibre(d.estado)}, conReservas=${@disponibilidadService.tieneReservas(d.idDisponibilidad)}">
+                        <td th:text="${d.fechaTexto}"></td>
+                        <td><span class="badge" th:classappend="${libre} ? 'badge-activo' : 'badge-inactivo'" th:text="${libre ? 'Abierto' : 'Cerrado'}"></span></td>
+                        <td>
+                            <form th:action="@{/AdminDisponibilidadServlet}" method="POST" style="display:inline;">
+                                <input type="hidden" name="accion" th:value="${libre} ? 'cerrar' : 'abrir'">
+                                <input type="hidden" name="idDisponibilidad" th:value="${d.idDisponibilidad}">
+                                <button type="submit" class="btn-mini secundario" th:text="${libre} ? 'Cerrar día' : 'Abrir día'"></button>
+                            </form>
+                            <form th:unless="${conReservas}" th:action="@{/AdminDisponibilidadServlet}" method="POST" style="display:inline;" onsubmit="return confirm('¿Quitar este día?');">
+                                <input type="hidden" name="accion" value="eliminar">
+                                <input type="hidden" name="idDisponibilidad" th:value="${d.idDisponibilidad}">
+                                <button type="submit" class="btn-mini peligro">Eliminar</button>
+                            </form>
+                            <span th:if="${conReservas}" style="color:var(--texto-gris); font-size:0.8rem;">Tiene reservas</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${disponibilidades == null or disponibilidades.isEmpty()}"><td colspan="3">No hay días habilitados todavía.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

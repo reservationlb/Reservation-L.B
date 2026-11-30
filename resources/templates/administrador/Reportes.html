@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Reportes (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Reportes y estadísticas</h1>
+        <p class="admin-subtitle">Toda la información proviene directamente de la base de datos.</p>
+
+        <div class="metricas-grid">
+            <div class="metrica-card">
+                <div class="valor" th:text="'$' + ${ventasEsteMes != null ? @formato.moneda(ventasEsteMes) : '0'}">$0</div>
+                <div class="etiqueta">Ventas este mes</div>
+            </div>
+            <div class="metrica-card">
+                <div class="valor" th:text="${pedidosEsteMes != null ? pedidosEsteMes : 0}">0</div>
+                <div class="etiqueta">Pedidos este mes</div>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header"><h2>Ventas por mes</h2></div>
+            <table class="admin-tabla">
+                <thead><tr><th>Mes</th><th>Ventas</th></tr></thead>
+                <tbody>
+                    <tr th:each="m : ${ventasPorMes}">
+                        <td style="text-transform:capitalize;" th:text="${m['mes']}"></td>
+                        <td th:text="'$' + ${m['valor']}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header"><h2>Popularidad de platos</h2></div>
+            <table class="admin-tabla">
+                <thead><tr><th>Plato</th><th>Unidades vendidas</th><th>Ingresos</th></tr></thead>
+                <tbody>
+                    <th:block th:if="${popularidad != null and !popularidad.isEmpty()}">
+                    <tr th:each="p : ${popularidad}">
+                        <td th:text="${p['nombre']}"></td>
+                        <td th:text="${p['unidades']}"></td>
+                        <td th:text="'$' + ${p['ingresos']}"></td>
+                    </tr>
+                    </th:block>
+                    <tr th:unless="${popularidad != null and !popularidad.isEmpty()}"><td colspan="3">Aún no hay pedidos con platos registrados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

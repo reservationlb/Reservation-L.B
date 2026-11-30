@@ -3,6 +3,8 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
+# "resources" puede venir en la raíz del repositorio (subida por partes) o dentro de src/main
+COPY resources ./src/main/resources
 RUN mvn -q -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre

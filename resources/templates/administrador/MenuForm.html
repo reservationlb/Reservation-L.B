@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${producto == null ? 'Nuevo Plato' : 'Editar Plato'})}"></head>
+<body th:with="esNuevo=${producto == null}">
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1 th:text="${esNuevo ? 'Nuevo plato' : 'Editar: ' + producto.nombre}"></h1>
+        <p class="admin-subtitle">Los cambios se reflejan de inmediato en el menú del sitio.</p>
+
+        <div class="alerta-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <div class="admin-panel">
+            <form th:action="@{/AdminMenuFormServlet}" method="POST" class="form-grid">
+                <input type="hidden" name="idProducto" th:value="${esNuevo ? 0 : producto.idProducto}">
+
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" required th:value="${esNuevo ? '' : producto.nombre}">
+                </div>
+
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select name="idCategoria" required>
+                        <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}"
+                                th:selected="${!esNuevo and producto.idCategoria == c.idCategoria}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio</label>
+                    <input type="number" step="1" min="0" name="precio" required th:value="${esNuevo ? '' : @formato.entero(producto.precio)}">
+                </div>
+
+                <div class="form-group">
+                    <label>Imagen (ruta relativa, opcional)</label>
+                    <input type="text" name="imagen" placeholder="Imagenes/plato.jpg" th:value="${(!esNuevo and producto.imagen != null) ? producto.imagen : ''}">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="3" th:text="${(!esNuevo and producto.descripcion != null) ? producto.descripcion : ''}"></textarea>
+                </div>
+
+                <div class="full-width">
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                    <a th:href="@{/AdminMenuServlet}" class="btn-mini secundario" style="margin-left:0.6rem;">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

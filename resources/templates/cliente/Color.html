@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Color del Evento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <div th:replace="~{fragments/cliente :: progreso(4)}"></div>
+
+    <main class="wizard-container">
+        <h2 class="wizard-title">Color del evento</h2>
+        <p class="wizard-subtitle">Elige la paleta principal (hasta <span th:text="${maximoColores}">2</span> colores) y cuéntanos cualquier detalle adicional.</p>
+
+        <div class="wizard-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <form id="formColor" th:action="@{/ColorServlet}" method="POST" th:attr="data-max=${maximoColores}">
+
+            <div class="wizard-aviso" id="avisoColores" role="alert" hidden th:text="${mensajeMaximoColores}"></div>
+            <p class="color-contador" id="contadorColores" aria-live="polite"></p>
+
+            <div class="color-grid">
+                <label class="color-swatch" th:each="c : ${listaColores}"
+                       th:classappend="${coloresSeleccionados != null and coloresSeleccionados.contains(c.nombre)} ? 'seleccionada'">
+                    <input type="checkbox" name="color" th:value="${c.nombre}"
+                           th:checked="${coloresSeleccionados != null and coloresSeleccionados.contains(c.nombre)}">
+                    <img th:if="${c.imagen != null and !#strings.isEmpty(#strings.trim(c.imagen))}" th:src="@{'/' + ${c.imagen}}" th:alt="${c.nombre}" style="width:38px;height:38px;border-radius:50%;margin:0 auto 0.5rem;display:block;object-fit:cover;">
+                    <div class="color-circulo" th:unless="${c.imagen != null and !#strings.isEmpty(#strings.trim(c.imagen))}" th:style="'background:' + ${c.codigoHex} + ';'"></div>
+                    <span th:text="${c.nombre}"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="comentarios">Descripción adicional (opcional)</label>
+                <textarea class="input-control" id="comentarios" name="comentarios" placeholder="Ej: preferimos globos metálicos, alergias, detalles especiales..." th:text="${session.reservaComentarios}"></textarea>
+            </div>
+
+            <div class="wizard-actions">
+                <a th:href="@{/DecoracionServlet}" class="btn-secundario">← Volver</a>
+                <button type="submit" class="btn-gold">Siguiente →</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        (function () {
+            var form = document.getElementById('formColor');
+            var maximo = parseInt(form.getAttribute('data-max'), 10) || 2;
+            var aviso = document.getElementById('avisoColores');
+            var contador = document.getElementById('contadorColores');
+            var casillas = Array.prototype.slice.call(form.querySelectorAll('input[name="color"]'));
+            var temporizador = null;
+
+            function marcadas() {
+                return casillas.filter(function (c) { return c.checked; });
+            }
+
+            function actualizar() {
+                casillas.forEach(function (c) {
+                    c.closest('.color-swatch').classList.toggle('seleccionada', c.checked);
+                });
+                contador.textContent = marcadas().length + ' de ' + maximo + ' colores elegidos';
+            }
+
+            casillas.forEach(function (casilla) {
+                casilla.addEventListener('change', function () {
+                    if (casilla.checked && marcadas().length > maximo) {
+                        casilla.checked = false;
+                        aviso.hidden = false;
+                        aviso.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        clearTimeout(temporizador);
+                        temporizador = setTimeout(function () { aviso.hidden = true; }, 8000);
+                    } else {
+                        aviso.hidden = true;
+                    }
+                    actualizar();
+                });
+            });
+            actualizar();
+        })();
+    </script>
+
+</body>
+</html>

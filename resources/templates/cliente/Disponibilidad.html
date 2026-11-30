@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Disponibilidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Disponibilidad.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <main class="dispo-container">
+        <h2 class="dispo-title">Disponibilidad</h2>
+        <p class="dispo-subtitulo">Elige el día de tu evento y luego indica la hora.</p>
+
+        <p class="dispo-error" role="alert" th:if="${mensajeErrorBD != null}" th:text="${mensajeErrorBD}"></p>
+        <p class="dispo-error" role="alert" id="errorLocal" hidden></p>
+
+        <form id="formDisponibilidad" th:action="@{/DisponibilidadServlet}" method="POST">
+            <input type="hidden" name="idDisponibilidad" id="idDisponibilidadInput"
+                   th:value="${diaElegido != null ? diaElegido : session.reservaIdDisponibilidad}">
+
+            <div class="proximas-box">
+                <h4>Días disponibles (haz clic en uno para seleccionar)</h4>
+
+                <th:block th:if="${diasDisponibles != null and !diasDisponibles.isEmpty()}">
+                <div class="item-disponibilidad item-selectable" th:each="item : ${diasDisponibles}"
+                     th:attr="data-id=${item['id']}" onclick="seleccionarDia(this)">
+                    <span>📅</span>
+                    <div class="item-text">
+                        <strong th:text="${item['fechaLarga']}"></strong>
+                    </div>
+                    <button type="button" class="btn-select-action">Elegir</button>
+                </div>
+                </th:block>
+                <p class="item-info" th:if="${diasDisponibles == null or diasDisponibles.isEmpty()}">No hay días disponibles para reservar en este momento. El restaurante los habilita; intenta más tarde o comunícate con nosotros.</p>
+            </div>
+
+            <div class="form-group form-group-hora">
+                <label for="hora">Hora del evento</label>
+                <div class="input-icon-wrapper">
+                    <span>🕒</span>
+                    <input type="time" id="hora" name="hora" class="input-control" required
+                           th:value="${horaElegida != null ? horaElegida : session.reservaHora}"
+                           th:min="${horaMinima}" th:max="${horaMaxima}">
+                </div>
+                <small class="item-info">Horario de atención: 8:00 a.m. a 10:00 p.m.</small>
+            </div>
+
+            <div class="dispo-actions">
+                <a th:href="@{/}" class="btn-primary btn-nav-volver">← Volver al Inicio</a>
+                <a href="javascript:void(0);" onclick="continuarASiguiente()" class="btn-gold">Siguiente →</a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function marcarDia(tarjeta) {
+            document.querySelectorAll('.item-selectable').forEach(function (el) { el.classList.remove('selected'); });
+            tarjeta.classList.add('selected');
+        }
+
+        function seleccionarDia(tarjeta) {
+            document.getElementById('idDisponibilidadInput').value = tarjeta.getAttribute('data-id');
+            document.getElementById('errorLocal').hidden = true;
+            marcarDia(tarjeta);
+            document.getElementById('hora').focus();
+        }
+
+        function mostrarError(texto) {
+            var caja = document.getElementById('errorLocal');
+            caja.textContent = texto;
+            caja.hidden = false;
+            caja.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function continuarASiguiente() {
+            var id = document.getElementById('idDisponibilidadInput').value;
+            var hora = document.getElementById('hora');
+            if (!id) { mostrarError('Elige primero uno de los días disponibles de la lista.'); return; }
+            if (!hora.value) { mostrarError('Indica la hora de tu evento.'); hora.focus(); return; }
+            if (!hora.reportValidity()) { return; }
+            document.getElementById('formDisponibilidad').submit();
+        }
+
+        (function () {
+            var id = document.getElementById('idDisponibilidadInput').value;
+            if (!id) { return; }
+            document.querySelectorAll('.item-selectable').forEach(function (el) {
+                if (el.getAttribute('data-id') === id) { marcarDia(el); }
+            });
+        })();
+    </script>
+
+</body>
+</html>

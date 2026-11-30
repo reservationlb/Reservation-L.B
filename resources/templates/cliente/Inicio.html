@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reservation L.B. | Latin Burger</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" th:href="@{/css/Inicio.css(v=5.0)}">
+    </head>
+    <body>
+
+        <!-- Navegación -->
+        <nav class="nav-cliente">
+            <a href="#" class="logo">Reservation <span>L.B.</span></a>
+            <ul class="nav-links">
+                <li><a href="#historia">NOSOTROS</a></li>
+                <li><a href="#menu">MENÚ</a></li>
+                <li><a href="#ubicacion">UBICACIÓN</a></li>
+                <li><a href="#reseñas">RESEÑAS</a></li>
+                <li><a href="#pagos">PAGOS</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a th:href="@{/Reservar}" class="btn-primary">RESERVAR</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero-section">
+            <div class="hero-text">
+                <p class="sub-tag">✦ LATIN BURGER & RESERVATION L.B.</p>
+                <h1>El sabor <br><em>de nuestra familia</em></h1>
+                <p class="hero-desc">Sabor artesanal, ingredientes seleccionados y la mejor experiencia gastronómica. Realiza tu reserva de eventos en segundos.</p>
+
+                <div class="hero-buttons">
+                    <a href="#menu" class="btn-gold">VER MENÚ COMPLETO</a>
+                    <a href="https://maps.app.goo.gl/P9gW9PcMWRAU5SfP8" target="_blank" rel="noopener noreferrer" class="btn-outline-light">📍 CÓMO LLEGAR</a>
+                </div>
+            </div>
+
+            <div class="hero-image-container">
+                <div class="image-placeholder">
+                    <img th:src="@{/img/logo-latin-burguen.jpg}" alt="Latin Burguen Gastro Bar" class="hero-logo">
+                </div>
+            </div>
+        </header>
+
+        <!-- Historia & Horarios -->
+        <section id="historia" class="info-section">
+            <div class="info-text">
+                <p class="sub-tag-dark">— SOBRE NOSOTROS</p>
+                <h2>Tradición, pasión y herencia <br>en cada plato</h2>
+                <p>En Latin Burger nos apasiona ofrecer preparaciones llenas de sabor y frescura. Reservation L.B. es nuestro sistema oficial para que gestiones tus reservas de tus eventos mas importantes de forma rápida.</p>
+
+                <div class="horarios-card">
+                    <h3>🕒 HORARIOS DE ATENCIÓN</h3>
+                    <ul>
+                        <li><span>Lunes a Domingo</span> <strong>11:00 am - 10:00 pm</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🥩</div>
+                    <h3>Ingredientes 100% Frescos</h3>
+                    <p>Carnes de primera calidad y vegetales seleccionados diariamente.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍🍳</div>
+                    <h3>Recetas Originales</h3>
+                    <p>Salsas artesanales y combinaciones únicas de la casa.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🍔</div>
+                    <h3>Servicio Ágil</h3>
+                    <p>Atención directa y entregas a tiempo para tu conveniencia.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Calificación Excelente</h3>
+                    <p>Respaldo total con <th:block th:text="${ratingReal}">4.8</th:block> estrellas en Google Maps.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menú Dinámico -->
+        <section id="menu" class="menu-section">
+            <p class="sub-tag-dark">— NUESTRO MENÚ</p>
+            <h2>Favoritos de Latin Burger</h2>
+
+            <p class="menu-intro">Toca un grupo para ver sus platos. Tócalo de nuevo para guardarlo.</p>
+
+            <!-- Pestañas de grupos: cada una despliega u oculta sus platos -->
+            <div class="menu-categories menu-tabs" role="tablist" aria-label="Grupos del menú"
+                 th:if="${menuAgrupado != null and !menuAgrupado.isEmpty()}">
+                <button th:each="grupo, it : ${menuAgrupado}" type="button" role="tab"
+                        class="cat-btn" th:classappend="${it.first} ? 'active'"
+                        th:id="'tab-' + ${grupo.ancla}"
+                        th:attr="aria-controls=${grupo.ancla},aria-selected=${it.first},data-panel=${grupo.ancla}"
+                        th:text="${#strings.toUpperCase(grupo.nombre)} + ' (' + ${grupo.totalPlatos} + ')'"></button>
+            </div>
+
+            <!-- Un panel por grupo; dentro, cada categoría con todos sus platos -->
+            <section th:each="grupo, it : ${menuAgrupado}" class="menu-seccion" role="tabpanel"
+                     th:id="${grupo.ancla}" th:attr="aria-labelledby='tab-' + ${grupo.ancla}">
+                <div class="menu-seccion-header">
+                    <div>
+                        <span class="menu-seccion-numero" th:text="${#numbers.formatInteger(it.count, 2, 'NONE')}">01</span>
+                        <h3 class="menu-seccion-titulo" th:text="${grupo.nombre}">Grupo</h3>
+                    </div>
+                    <div class="menu-seccion-acciones">
+                        <span class="menu-seccion-resumen" th:text="${grupo.resumen}">4 platos</span>
+                        <button type="button" class="btn-guardar-seccion" th:attr="data-panel=${grupo.ancla}">Guardar ▲</button>
+                    </div>
+                </div>
+
+                <!-- Atajos a cada categoría del grupo (solo si tiene más de una) -->
+                <nav class="menu-subcategorias" th:if="${grupo.secciones.size() > 1}" aria-label="Categorías del grupo">
+                    <a th:each="sec : ${grupo.secciones}" th:href="'#' + ${sec.ancla}"
+                       th:text="${sec.categoria.nombre} + ' (' + ${sec.productos.size()} + ')'"></a>
+                </nav>
+
+                <div th:each="sec : ${grupo.secciones}" class="menu-subseccion" th:id="${sec.ancla}">
+                    <h4 class="menu-subseccion-titulo" th:if="${grupo.secciones.size() > 1}">
+                        <span th:text="${sec.categoria.nombre}">Categoría</span>
+                        <small th:text="${sec.resumen}">4 platos</small>
+                    </h4>
+                    <div class="platos-grid">
+                        <div th:each="prod : ${sec.productos}" class="plato-card">
+                            <div class="plato-img-box">
+                                <img th:if="${prod.imagen != null and !#strings.isEmpty(#strings.trim(prod.imagen))}" th:src="@{'/' + ${prod.imagen}}" th:alt="${prod.nombre}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                <th:block th:unless="${prod.imagen != null and !#strings.isEmpty(#strings.trim(prod.imagen))}">
+                                🍔
+                                </th:block>
+                            </div>
+                            <h3 th:text="${prod.nombre}"></h3>
+                            <p th:text="${prod.descripcion != null ? prod.descripcion : 'Delicioso producto de la casa.'}"></p>
+                            <div class="plato-footer">
+                                <span class="precio" th:text="'$' + ${@formato.moneda(prod.precio)}"></span>
+                                <a th:href="@{/Reservar}" class="btn-add" aria-label="Agregar al pedido">+</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <p class="menu-vacio-aviso" hidden>Selecciona un grupo para ver sus platos.</p>
+
+            <div class="no-datos" th:if="${menuAgrupado == null or menuAgrupado.isEmpty()}">
+                <p>No hay productos disponibles en el menú por el momento.</p>
+            </div>
+
+            <!-- Ubicación -->
+            <section id="ubicacion" class="ubicacion-section">
+                <p class="sub-tag">ENCUÉNTRANOS</p>
+                <h2 class="titulo-ubicacion">Visítanos en Latin Burger</h2>
+
+                <div class="ubicacion-grid">
+                    <div>
+                        <div class="info-box">
+                            <h3>📍 Dirección</h3>
+                            <p>Latin Burger — Soacha, Cundinamarca</p>
+                        </div>
+
+                        <div class="info-box">
+                            <h3>📞 Teléfono y WhatsApp</h3>
+                            <p>+57 300 268 4841</p>
+                        </div>
+
+                        <div class="info-box">
+                            <h3>🗺️ Ubicación GPS</h3>
+                            <p>Accede directamente a la ruta navegable oficial en Google Maps.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="subtitulo-modalidades">Modalidades de Atención</h3>
+                            <div class="zonas-cobertura">
+                                <span class="zona-tag">Consumo en Local</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mapa-simulado">
+                        <div class="mapa-icon">📍</div>
+                        <h3 class="titulo-mapa">Latin Burger Bogotá</h3>
+                        <p class="desc-mapa">Abre el mapa e inicia tu ruta de llegada</p>
+                        <a href="https://maps.app.goo.gl/P9gW9PcMWRAU5SfP8" target="_blank" rel="noopener noreferrer" class="btn-gold btn-mapa">ABRIR EN GOOGLE MAPS ➔</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reseñas -->
+            <section id="reseñas" class="reseñas-section">
+                <p class="sub-tag-dark">— OPINIONES REALES</p>
+                <h2>Reseñas en Google Maps</h2>
+
+                <div class="score-box">
+                    <div class="score-number" th:text="${ratingReal}">4.8</div>
+                    <div class="stars">★★★★★</div>
+                    <div class="google-badge">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="18" height="18">
+                        <span>Basado en <th:block th:text="${totalResenas}">150</th:block> opiniones en Google Maps</span>
+                    </div>
+                </div>
+
+                <div class="reseñas-grid">
+                    <th:block th:if="${listaResenas != null and !listaResenas.isEmpty()}">
+                    <div class="reseña-card" th:each="rev, it : ${listaResenas}" th:if="${it.index < 3}"
+                         th:with="autor=${rev['author']}">
+                        <div class="reseña-header">
+                            <div class="stars estrellas-pequenas">★★★★★</div>
+                            <span class="tiempo-resena" th:text="${rev['time']}"></span>
+                        </div>
+                        <p class="reseña-texto" th:text="'&quot;' + ${rev['text']} + '&quot;'"></p>
+                        <div class="cliente-info">
+                            <div class="cliente-avatar" th:text="${autor != null and #strings.length(autor) > 0 ? #strings.toUpperCase(#strings.substring(autor, 0, 1)) : 'G'}"></div>
+                            <div class="cliente-detalles">
+                                <h4 th:text="${autor}"></h4>
+                                <span>Reseña oficial de Google</span>
+                            </div>
+                        </div>
+                    </div>
+                    </th:block>
+                    <div class="reseña-card" th:if="${listaResenas == null or listaResenas.isEmpty()}">
+                        <div class="reseña-header">
+                            <div class="stars estrellas-pequenas">★★★★★</div>
+                            <span class="tiempo-resena">Hace una semana</span>
+                        </div>
+                        <p class="reseña-texto">"Excelente atención y las hamburguesas son increíbles. Muy recomendado Latin Burger."</p>
+                        <div class="cliente-info">
+                            <div class="cliente-avatar">L</div>
+                            <div class="cliente-detalles">
+                                <h4>Cliente de Latin Burger</h4>
+                                <span>Opinión Verificada</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://maps.app.goo.gl/P9gW9PcMWRAU5SfP8" target="_blank" rel="noopener noreferrer" class="btn-google-reviews">
+                    VER TODAS LAS RESEÑAS EN GOOGLE MAPS ➔
+                </a>
+            </section>
+
+            <!-- Métodos de Pago -->
+            <section id="pagos" class="pagos-section">
+                <p class="sub-tag-dark">— PAGOS SEGUROS</p>
+                <h2>Paga como prefieras</h2>
+
+                <div class="metodos-grid">
+                    <div class="metodo-card">
+                        <div class="metodo-icon">📱</div>
+                        <h3>Nequi</h3>
+                        <p>Transferencia directa o QR.</p>
+                    </div>
+                    <div class="metodo-card">
+                        <div class="metodo-icon">📲</div>
+                        <h3>Daviplata</h3>
+                        <p>Pagos rápidos desde la app.</p>
+                    </div>
+                    <div class="metodo-card">
+                        <div class="metodo-icon">💳</div>
+                        <h3>Tarjeta Débito/Crédito</h3>
+                        <p>Visa, Mastercard y Amex.</p>
+                    </div>
+                    <div class="metodo-card">
+                        <div class="metodo-icon">💵</div>
+                        <h3>Efectivo</h3>
+                        <p>Pago en punto físico.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div>
+                    <a href="#" class="logo logo-footer">Reservation <span>L.B.</span></a>
+                    <p class="footer-desc">Latin Burger — Sistema de reservas de eventos en línea.</p>
+                </div>
+                <div>
+                    <h4>Menú</h4>
+                    <p>Hamburguesas</p>
+                    <p>Entradas y Especiales</p>
+                    <p>Bebidas</p>
+                </div>
+                <div>
+                    <h4>Contacto Directo</h4>
+                    <p>Soacha, Cundinamarca</p>
+                    <p>Tel / WhatsApp: +57 300 268 4841</p>
+                </div>
+            </footer>
+
+            <!-- Pestañas del menú: desplegar / guardar categorías -->
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const pestanas = Array.from(document.querySelectorAll(".menu-tabs .cat-btn"));
+                    const paneles = Array.from(document.querySelectorAll(".menu-seccion"));
+                    const aviso = document.querySelector(".menu-vacio-aviso");
+                    if (pestanas.length === 0) {
+                        return;
+                    }
+
+                    // Muestra solo el panel indicado; null = todas guardadas
+                    function abrir(idPanel, desplazar) {
+                        pestanas.forEach(function (p) {
+                            const activa = p.getAttribute("data-panel") === idPanel;
+                            p.classList.toggle("active", activa);
+                            p.setAttribute("aria-selected", activa ? "true" : "false");
+                        });
+                        paneles.forEach(function (panel) {
+                            panel.hidden = panel.id !== idPanel;
+                        });
+                        if (aviso) {
+                            aviso.hidden = idPanel !== null;
+                        }
+                        if (idPanel && desplazar) {
+                            document.getElementById(idPanel).scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                    }
+
+                    pestanas.forEach(function (p) {
+                        p.addEventListener("click", function () {
+                            const id = p.getAttribute("data-panel");
+                            // Tocar la pestaña abierta la guarda (recoge)
+                            abrir(p.classList.contains("active") ? null : id, false);
+                        });
+                    });
+
+                    document.querySelectorAll(".btn-guardar-seccion").forEach(function (b) {
+                        b.addEventListener("click", function () {
+                            abrir(null, false);
+                            document.querySelector(".menu-tabs").scrollIntoView({ behavior: "smooth", block: "center" });
+                        });
+                    });
+
+                    // Al cargar: el grupo del enlace (#grupo-bebidas o #cat-3) o el primero
+                    const destino = window.location.hash ? document.getElementById(window.location.hash.substring(1)) : null;
+                    const panelDestino = destino ? destino.closest(".menu-seccion") : null;
+                    abrir(panelDestino ? panelDestino.id : pestanas[0].getAttribute("data-panel"), false);
+                    if (destino) {
+                        destino.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                });
+            </script>
+        </section>
+
+    </body>
+</html>

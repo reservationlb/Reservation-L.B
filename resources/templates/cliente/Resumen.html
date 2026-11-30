@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Valor Total</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <div th:replace="~{fragments/cliente :: progreso(6)}"></div>
+
+    <main class="wizard-container">
+        <h2 class="wizard-title">Valor total de tu evento</h2>
+        <p class="wizard-subtitle">Revisa el detalle antes de confirmar tu reserva.</p>
+
+        <div class="wizard-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <p class="resumen-seccion-titulo">Datos de tu reserva</p>
+        <table class="resumen-tabla">
+            <tr>
+                <td>Fecha y hora</td>
+                <td class="monto" th:text="${reservaFecha} + ' — ' + ${reservaHora}"></td>
+                <td class="editar"><a th:href="@{/DisponibilidadServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr>
+                <td>Número de personas</td>
+                <td class="monto" th:text="${reservaNumeroPersonas}"></td>
+                <td class="editar"><a th:href="@{/EventoServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr>
+                <td>Color del evento</td>
+                <td class="monto" th:text="${reservaColor}"></td>
+                <td class="editar"><a th:href="@{/ColorServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr th:if="${reservaComentarios != null and !#strings.isEmpty(#strings.trim(reservaComentarios))}">
+                <td>Comentarios</td>
+                <td class="monto" th:text="${reservaComentarios}"></td>
+                <td class="editar"><a th:href="@{/ColorServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+        </table>
+
+        <p class="resumen-seccion-titulo">Valor del evento</p>
+        <table class="resumen-tabla">
+            <tr th:if="${evento != null}">
+                <td th:text="'Tipo de evento — ' + ${evento.nombreEvento}"></td>
+                <td class="monto" th:text="'$' + ${@formato.moneda(evento.valorEvento)}"></td>
+                <td class="editar"><a th:href="@{/EventoServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr th:if="${decoracion != null}">
+                <td th:text="'Decoración — ' + ${decoracion.nombreDecoracion}"></td>
+                <td class="monto" th:text="'$' + ${@formato.moneda(decoracion.valorDecoracion)}"></td>
+                <td class="editar"><a th:href="@{/DecoracionServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr>
+                <td th:text="'Platos del menú (' + ${carrito != null ? carrito.size() : 0} + ' ítems)'"></td>
+                <td class="monto" th:text="'$' + ${totalPlatos != null ? @formato.moneda(totalPlatos) : '0'}"></td>
+                <td class="editar"><a th:href="@{/MenuServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+            <tr class="total">
+                <td>Total del evento</td>
+                <td class="monto" th:text="'$' + ${totalGeneral != null ? @formato.moneda(totalGeneral) : '0'}"></td>
+                <td></td>
+            </tr>
+        </table>
+
+        <p class="resumen-seccion-titulo">Detalle del pedido</p>
+        <table class="resumen-tabla">
+            <tr th:each="item : ${carrito}">
+                <td th:text="${item.nombreConSabor} + ' (x' + ${item.cantidad} + ')'"></td>
+                <td class="monto" th:text="'$' + ${@formato.moneda(item.subtotal)}"></td>
+                <td class="editar"><a th:href="@{/MenuServlet}" class="resumen-editar">Editar</a></td>
+            </tr>
+        </table>
+
+        <form id="formPago" th:action="@{/ResumenServlet}" method="POST" th:attr="data-total=${totalNumerico}">
+            <p class="resumen-seccion-titulo">Abono: elige cómo pagar</p>
+
+            <div class="pago-carrusel-wrap">
+                <button type="button" class="pago-flecha" id="pagoAnterior" aria-label="Métodos anteriores">‹</button>
+                <div class="pago-carrusel" id="pagoCarrusel" role="radiogroup" aria-label="Métodos de pago">
+                    <label class="pago-card" th:each="m : ${metodosPago}"
+                           th:classappend="${metodoSel != null and metodoSel == m.valor} ? 'seleccionada'">
+                        <input type="radio" name="metodoPago" th:value="${m.valor}" required
+                               th:checked="${metodoSel != null and metodoSel == m.valor}"
+                               th:attr="data-referencia=${m.requiereReferencia},data-abono=${m.registraAbono}">
+                        <span class="pago-icono" th:text="${m.icono}"></span>
+                        <strong class="pago-titulo" th:text="${m.titulo}"></strong>
+                        <small class="pago-detalle" th:text="${m.detalle}"></small>
+                        <span class="pago-datos" th:if="${datosPago[m.name()] != null}" th:text="${datosPago[m.name()]}"></span>
+                    </label>
+                </div>
+                <button type="button" class="pago-flecha" id="pagoSiguiente" aria-label="Más métodos">›</button>
+            </div>
+
+            <div id="pagoMonto" hidden>
+                <div class="form-group">
+                    <label for="montoAbono">¿Cuánto vas a abonar ahora?</label>
+                    <div class="pago-atajos">
+                        <button type="button" data-fraccion="0.3">30%</button>
+                        <button type="button" data-fraccion="0.5">50%</button>
+                        <button type="button" data-fraccion="1">Total</button>
+                    </div>
+                    <input type="number" min="1" step="1" class="input-control" id="montoAbono" name="montoAbono"
+                           placeholder="Ej: 50000" th:value="${montoSel}">
+                    <small class="pago-ayuda" th:text="'Total del evento: $' + ${@formato.moneda(totalGeneral)}"></small>
+                </div>
+
+                <div class="form-group" id="pagoReferenciaBox" hidden>
+                    <label for="referenciaPago">Número de referencia o comprobante de tu pago</label>
+                    <input type="text" maxlength="60" class="input-control" id="referenciaPago" name="referenciaPago"
+                           placeholder="Ej: M1234567" th:value="${referenciaSel}">
+                </div>
+            </div>
+
+            <p class="pago-ayuda" id="pagoAvisoTerminar" hidden>
+                No se registra ningún abono ahora: pagarás el total al terminar el evento.
+            </p>
+
+            <p class="pago-ayuda">
+                Este sistema no cobra por ti: tu abono queda registrado con el valor y la referencia que escribas,
+                y el restaurante lo verifica contra su cuenta.
+            </p>
+
+            <div class="wizard-actions">
+                <a th:href="@{/MenuServlet}" class="btn-secundario">← Volver</a>
+                <button type="submit" class="btn-gold">Confirmar reserva</button>
+            </div>
+        </form>
+
+        <script>
+            (function () {
+                var form = document.getElementById('formPago');
+                var total = parseFloat(form.getAttribute('data-total')) || 0;
+                var carrusel = document.getElementById('pagoCarrusel');
+                var radios = Array.prototype.slice.call(form.querySelectorAll('input[name="metodoPago"]'));
+                var cajaMonto = document.getElementById('pagoMonto');
+                var cajaReferencia = document.getElementById('pagoReferenciaBox');
+                var avisoTerminar = document.getElementById('pagoAvisoTerminar');
+                var monto = document.getElementById('montoAbono');
+                var referencia = document.getElementById('referenciaPago');
+
+                function elegido() {
+                    return radios.filter(function (r) { return r.checked; })[0] || null;
+                }
+
+                function actualizar(desplazar) {
+                    var r = elegido();
+                    radios.forEach(function (x) {
+                        x.closest('.pago-card').classList.toggle('seleccionada', x.checked);
+                    });
+                    var registra = !!r && r.getAttribute('data-abono') === 'true';
+                    var pideReferencia = !!r && r.getAttribute('data-referencia') === 'true';
+                    cajaMonto.hidden = !registra;
+                    cajaReferencia.hidden = !pideReferencia;
+                    avisoTerminar.hidden = !(r && !registra);
+                    monto.required = registra;
+                    monto.max = total;
+                    referencia.required = pideReferencia;
+                    if (r && desplazar) {
+                        r.closest('.pago-card').scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                }
+
+                radios.forEach(function (r) {
+                    r.addEventListener('change', function () { actualizar(true); });
+                });
+                document.getElementById('pagoAnterior').addEventListener('click', function () {
+                    carrusel.scrollBy({ left: -carrusel.clientWidth * 0.8, behavior: 'smooth' });
+                });
+                document.getElementById('pagoSiguiente').addEventListener('click', function () {
+                    carrusel.scrollBy({ left: carrusel.clientWidth * 0.8, behavior: 'smooth' });
+                });
+                Array.prototype.forEach.call(form.querySelectorAll('.pago-atajos button'), function (boton) {
+                    boton.addEventListener('click', function () {
+                        monto.value = Math.round(total * parseFloat(boton.getAttribute('data-fraccion')));
+                    });
+                });
+                actualizar(false);
+            })();
+        </script>
+    </main>
+
+</body>
+</html>

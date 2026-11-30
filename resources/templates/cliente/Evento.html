@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Tipo de Evento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <div th:replace="~{fragments/cliente :: progreso(2)}"></div>
+
+    <main class="wizard-container">
+        <h2 class="wizard-title">¿Qué vamos a celebrar?</h2>
+        <p class="wizard-subtitle">Selecciona el tipo de evento e indícanos cuántas personas asistirán.</p>
+
+        <div class="wizard-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <form th:action="@{/EventoServlet}" method="POST">
+            <input type="hidden" name="idTipoEvento" id="idTipoEventoInput" th:value="${session.reservaIdTipoEvento}">
+
+            <div class="option-grid">
+                <div class="option-card" th:each="te : ${listaEventos}" th:classappend="${session.reservaIdTipoEvento == te.idTipoEvento} ? 'seleccionada'" th:attr="data-id=${te.idTipoEvento}" onclick="seleccionar(this)">
+                    <img th:if="${te.imagen != null and !#strings.isEmpty(#strings.trim(te.imagen))}" th:src="@{'/' + ${te.imagen}}" th:alt="${te.nombreEvento}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:0.6rem;">
+                    <h3 th:text="${te.nombreEvento}"></h3>
+                    <p th:text="${te.descripcion != null ? te.descripcion : ''}"></p>
+                    <span class="valor" th:text="'Desde $' + ${@formato.moneda(te.valorEvento)}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="wizard-aviso-personas" id="avisoPersonas">El máximo de personas que se pueden reservar es 80.</div>
+                <label for="numeroPersonas">Cantidad de personas</label>
+                <input type="number" min="1" max="80" class="input-control" id="numeroPersonas" name="numeroPersonas" placeholder="Ej: 20" required th:value="${session.reservaNumeroPersonas}" oninput="limitarPersonas(this)">
+            </div>
+
+            <div class="wizard-actions">
+                <a th:href="@{/DisponibilidadServlet}" class="btn-secundario">← Volver</a>
+                <button type="submit" class="btn-gold">Siguiente →</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function limitarPersonas(input) {
+            var aviso = document.getElementById('avisoPersonas');
+            if (input.value !== '' && parseInt(input.value, 10) > 80) {
+                input.value = 80;
+                aviso.classList.add('destacado');
+            } else {
+                aviso.classList.remove('destacado');
+            }
+        }
+
+        function seleccionar(card) {
+            document.querySelectorAll('.option-card').forEach(function (c) {
+                c.classList.remove('seleccionada');
+            });
+            card.classList.add('seleccionada');
+            document.getElementById('idTipoEventoInput').value = card.getAttribute('data-id');
+        }
+    </script>
+
+</body>
+</html>

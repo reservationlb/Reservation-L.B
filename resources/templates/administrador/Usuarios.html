@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Usuarios (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Usuarios</h1>
+        <p class="admin-subtitle">Consulta, edita, agrega y activa/inactiva usuarios del sistema.</p>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2>Todos los usuarios</h2>
+                <a th:href="@{/AdminUsuarioFormServlet}" class="btn-mini">+ Agregar usuario</a>
+            </div>
+            <table class="admin-tabla">
+                <thead>
+                    <tr><th>#</th><th>Nombre</th><th>Documento</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${usuarios}" th:with="activo=${#strings.equalsIgnoreCase(u.estado, 'Activo')}">
+                        <td th:text="${u.idUsuario}"></td>
+                        <td th:text="${u.nombre} + ' ' + ${u.apellido}"></td>
+                        <td th:text="${u.numeroDocumento}"></td>
+                        <td th:text="${u.rolDescripcion}"></td>
+                        <td th:text="${u.telefono}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${activo} ? 'badge-activo' : 'badge-inactivo'" th:text="${u.estado}"></span>
+                        </td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/AdminUsuarioFormServlet(id=${u.idUsuario})}" class="btn-mini secundario">Editar</a>
+                            <form th:action="@{/AdminUsuariosServlet}" method="POST">
+                                <input type="hidden" name="idUsuario" th:value="${u.idUsuario}">
+                                <th:block th:if="${activo}">
+                                <input type="hidden" name="accion" value="inactivar">
+                                <button type="submit" class="btn-mini peligro">Inactivar</button>
+                                </th:block>
+                                <th:block th:unless="${activo}">
+                                <input type="hidden" name="accion" value="activar">
+                                <button type="submit" class="btn-mini">Activar</button>
+                                </th:block>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${usuarios == null}"><td colspan="7">No hay usuarios registrados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

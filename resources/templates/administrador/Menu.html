@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Menú (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Menú del restaurante</h1>
+        <p class="admin-subtitle">Agrega, edita u oculta platos. Los platos ocultos no se eliminan, solo dejan de mostrarse a los clientes.</p>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2>Platos</h2>
+                <a th:href="@{/AdminMenuFormServlet}" class="btn-mini">+ Agregar plato</a>
+            </div>
+            <table class="admin-tabla">
+                <thead>
+                    <tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${productos}">
+                        <td th:text="${p.nombre}"></td>
+                        <td th:text="${nombresCategoria.getOrDefault(p.idCategoria, '')}"></td>
+                        <td th:text="'$' + ${@formato.moneda(p.precio)}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${p.activo} ? 'badge-activo' : 'badge-inactivo'" th:text="${p.activo} ? 'Activo' : 'Oculto'"></span>
+                        </td>
+                        <td style="display:flex; gap:0.4rem;">
+                            <a th:href="@{/AdminMenuFormServlet(id=${p.idProducto})}" class="btn-mini secundario">Editar</a>
+                            <form th:action="@{/AdminMenuServlet}" method="POST">
+                                <input type="hidden" name="idProducto" th:value="${p.idProducto}">
+                                <th:block th:if="${p.activo}">
+                                <input type="hidden" name="accion" value="ocultar">
+                                <button type="submit" class="btn-mini peligro">Ocultar</button>
+                                </th:block>
+                                <th:block th:unless="${p.activo}">
+                                <input type="hidden" name="accion" value="mostrar">
+                                <button type="submit" class="btn-mini">Mostrar</button>
+                                </th:block>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${productos == null}"><td colspan="5">No hay platos registrados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

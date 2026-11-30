@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Reservas (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Reservas</h1>
+        <p class="admin-subtitle">Gestiona el estado de cada reserva del restaurante.</p>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2>Todas las reservas</h2>
+                <a th:href="@{/AdminReservaFormServlet}" class="btn-mini">+ Nuevo pedido</a>
+            </div>
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Evento</th>
+                        <th>Decoración</th>
+                        <th>Personas</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Cambiar</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${reservas}">
+                        <td th:text="'#' + ${r['id_reserva']}"></td>
+                        <td th:text="${r['cliente']}"></td>
+                        <td th:text="${r['fecha']}"></td>
+                        <td th:text="${r['hora']}"></td>
+                        <td th:text="${r['evento']}"></td>
+                        <td th:text="${r['decoracion']}"></td>
+                        <td th:text="${r['numero_persona']}"></td>
+                        <td th:text="'$' + ${r['total']}"></td>
+                        <td><span class="badge" th:classappend="${@formato.claseBadge(r['estado'])}" th:text="${r['estado']}"></span></td>
+                        <td>
+                            <form th:action="@{/AdminReservasServlet}" method="POST" style="display:flex; gap:0.3rem;">
+                                <input type="hidden" name="accion" value="cambiarEstado">
+                                <input type="hidden" name="idReserva" th:value="${r['id_reserva']}">
+                                <select name="nuevoEstado" class="mini-select" onchange="this.form.submit()">
+                                    <option th:each="e : ${estados}" th:value="${e}" th:text="${e}" th:selected="${e == r['estado']}"></option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/AdminReservasServlet}" method="POST" onsubmit="return confirm('¿Cancelar esta reserva y liberar el horario?');">
+                                <input type="hidden" name="accion" value="cancelar">
+                                <input type="hidden" name="idReserva" th:value="${r['id_reserva']}">
+                                <button type="submit" class="btn-mini peligro">Cancelar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${reservas == null}"><td colspan="11">No hay reservas registradas todavía.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

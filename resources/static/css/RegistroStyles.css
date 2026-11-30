@@ -1,0 +1,173 @@
+
+
+:root {
+    --vino-primario: #5C1D24;
+    --vino-oscuro: #3B1217;
+    --vino-hover: #4A161C;
+    --dorado-acento: #C19A6B;
+    --dorado-hover: #A37F53;
+    --crema-fondo: #FAF6F0;
+    --crema-card: #FFFFFF;
+    --texto-oscuro: #2B2B2B;
+    --texto-gris: #666666;
+    --blanco: #FFFFFF;
+    --sombra-card: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --radio-borde: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--crema-fondo);
+    color: var(--texto-oscuro);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.registro-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.registro-card {
+    background-color: var(--crema-card);
+    padding: 3rem 2.5rem;
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-card);
+    border-top: 5px solid var(--vino-primario);
+}
+
+.registro-card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.2rem;
+    color: var(--vino-primario);
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.subtitulo {
+    text-align: center;
+    color: var(--texto-gris);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-oscuro);
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #DDD;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background-color: #FAFAFA;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--vino-primario);
+    background-color: var(--blanco);
+    box-shadow: 0 0 0 3px rgba(92, 29, 36, 0.1);
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--vino-primario);
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    font-size: 0.82rem;
+    color: var(--texto-gris);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.btn-primary-registro {
+    grid-column: span 2;
+    background-color: var(--vino-primario);
+    color: var(--blanco);
+    padding: 0.9rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    margin-top: 1rem;
+}
+
+.btn-primary-registro:hover {
+    background-color: var(--vino-hover);
+    transform: translateY(-2px);
+}
+
+.login-link {
+    grid-column: span 2;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--texto-gris);
+    margin-top: 1rem;
+}
+
+.login-link a {
+    color: var(--vino-primario);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    color: var(--dorado-acento);
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-group.full-width,
+    .btn-primary-registro,
+    .login-link {
+        grid-column: span 1;
+    }
+}

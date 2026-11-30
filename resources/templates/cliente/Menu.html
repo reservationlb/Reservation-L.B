@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Menú</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+    <link rel="stylesheet" th:href="@{/css/Menu.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <div th:replace="~{fragments/cliente :: progreso(5)}"></div>
+
+    <main class="wizard-container container-ancho">
+        <h2 class="wizard-title">Nuestro Menú</h2>
+        <p class="wizard-subtitle">Elige los platos para tu evento. Puedes agregar varios antes de continuar.</p>
+
+        <div class="wizard-error" th:if="${errorMenu != null}" th:text="${errorMenu}"></div>
+
+        <p class="menu-intro">Toca un grupo para ver sus platos. Tócalo de nuevo para guardarlo.</p>
+
+        <div class="filter-buttons menu-tabs" role="tablist" aria-label="Grupos del menú"
+             th:if="${menuAgrupado != null and !menuAgrupado.isEmpty()}">
+            <button th:each="grupo, it : ${menuAgrupado}" type="button" role="tab"
+                    class="filter-btn" th:classappend="${it.first} ? 'active'"
+                    th:id="'tab-' + ${grupo.ancla}"
+                    th:attr="aria-controls=${grupo.ancla},aria-selected=${it.first},data-panel=${grupo.ancla}"
+                    th:text="${grupo.nombre} + ' (' + ${grupo.totalPlatos} + ')'"></button>
+        </div>
+
+        <section th:each="grupo, it : ${menuAgrupado}" class="menu-panel" role="tabpanel"
+                 th:id="${grupo.ancla}" th:attr="aria-labelledby='tab-' + ${grupo.ancla}">
+            <div class="menu-panel-header">
+                <div>
+                    <span class="menu-panel-numero" th:text="${#numbers.formatInteger(it.count, 2, 'NONE')}">01</span>
+                    <h3 class="menu-panel-titulo" th:text="${grupo.nombre}">Grupo</h3>
+                </div>
+                <div class="menu-panel-acciones">
+                    <span class="menu-panel-resumen" th:text="${grupo.resumen}">4 platos</span>
+                    <button type="button" class="btn-guardar-panel">Guardar ▲</button>
+                </div>
+            </div>
+
+            <nav class="menu-subcategorias" th:if="${grupo.secciones.size() > 1}" aria-label="Categorías del grupo">
+                <a th:each="sec : ${grupo.secciones}" th:href="'#' + ${sec.ancla}"
+                   th:text="${sec.categoria.nombre} + ' (' + ${sec.productos.size()} + ')'"></a>
+            </nav>
+
+            <div th:each="sec : ${grupo.secciones}" class="menu-subseccion" th:id="${sec.ancla}">
+                <h4 class="menu-subseccion-titulo" th:if="${grupo.secciones.size() > 1}">
+                    <span th:text="${sec.categoria.nombre}">Categoría</span>
+                    <small th:text="${sec.resumen}">4 platos</small>
+                </h4>
+                <div class="menu-grid">
+                    <div class="menu-card" th:each="plato : ${sec.productos}" th:with="img=${plato.imagen}">
+                        <div class="card-image-wrapper">
+                            <img th:if="${img != null and !#strings.isEmpty(#strings.trim(img))}" th:src="@{'/' + ${img}}" th:alt="${plato.nombre}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                            <div class="card-image-placeholder" aria-label="Imagen no disponible" th:unless="${img != null and !#strings.isEmpty(#strings.trim(img))}">🍽</div>
+                        </div>
+                        <div class="card-body" th:with="opciones=${@sabores.deDescripcion(plato.descripcion)}">
+                            <h3 th:text="${plato.nombre}"></h3>
+                            <p th:text="${plato.descripcion}"></p>
+                            <div class="sabor-selector" th:if="${!opciones.isEmpty()}">
+                                <label class="sabor-label" th:for="'sabor-' + ${plato.idProducto}">Sabor</label>
+                                <select class="sabor-select" th:id="'sabor-' + ${plato.idProducto}">
+                                    <option value="">Elige un sabor</option>
+                                    <option th:each="s : ${opciones}" th:value="${s}" th:text="${s}"></option>
+                                </select>
+                                <small class="sabor-error" hidden>Elige un sabor antes de agregar el plato.</small>
+                            </div>
+                            <div class="card-footer">
+                                <span class="price" th:text="'$' + ${@formato.moneda(plato.precio)}"></span>
+                                <button type="button"
+                                        class="btn-add"
+                                        title="Agregar al pedido"
+                                        th:attr="data-id=${plato.idProducto},data-nombre=${plato.nombre},data-precio=${@formato.sinSeparador(plato.precio)}"
+                                        onclick="agregarDesdeTarjeta(this)">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <p class="menu-vacio-aviso" hidden>Selecciona un grupo para ver sus platos.</p>
+        <p class="no-items" th:if="${menuAgrupado == null or menuAgrupado.isEmpty()}">No hay platos disponibles en este momento.</p>
+
+        <div class="wizard-actions">
+            <a th:href="@{/ColorServlet}" class="btn-secundario">← Volver</a>
+        </div>
+    </main>
+    <div class="mi-pedido-flotante" id="miPedidoContainer">
+        <div class="pedido-header">
+            <span>Mi Pedido</span>
+            <span class="pedido-id" id="pedidoContador">0 productos</span>
+        </div>
+        <div class="pedido-body" id="listaResumenPedido">
+            <p class="pedido-vacio">No hay productos agregados</p>
+        </div>
+        <div class="pedido-footer">
+            <div class="subtotal-row">
+                <span>Subtotal</span>
+                <span id="subtotalMonto">$0.00</span>
+            </div>
+            <div class="acciones-pedido">
+                <button type="button" class="btn-cancelar" id="btnCancelarPedido" onclick="limpiarPedido()" disabled>Vaciar</button>
+                <button type="button" class="btn-confirmar" id="btnConfirmarPedido" onclick="confirmarPedido()" disabled>Confirmar y continuar →</button>
+            </div>
+        </div>
+    </div>
+
+    <form id="formConfirmarPedido" th:action="@{/MenuServlet}" method="POST" style="display:none;">
+        <input type="hidden" name="carritoData" id="carritoDataInput">
+    </form>
+
+    <script th:inline="javascript">
+        (function () {
+            const pestanas = Array.from(document.querySelectorAll(".menu-tabs .filter-btn"));
+            const paneles = Array.from(document.querySelectorAll(".menu-panel"));
+            const aviso = document.querySelector(".menu-vacio-aviso");
+            if (pestanas.length === 0) {
+                return;
+            }
+
+            function abrir(idPanel) {
+                pestanas.forEach(function (p) {
+                    const activa = p.getAttribute("data-panel") === idPanel;
+                    p.classList.toggle("active", activa);
+                    p.setAttribute("aria-selected", activa ? "true" : "false");
+                });
+                paneles.forEach(function (panel) {
+                    panel.hidden = panel.id !== idPanel;
+                });
+                if (aviso) {
+                    aviso.hidden = idPanel !== null;
+                }
+            }
+
+            pestanas.forEach(function (p) {
+                p.addEventListener("click", function () {
+                    abrir(p.classList.contains("active") ? null : p.getAttribute("data-panel"));
+                });
+            });
+
+            document.querySelectorAll(".btn-guardar-panel").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    abrir(null);
+                    document.querySelector(".menu-tabs").scrollIntoView({ behavior: "smooth", block: "center" });
+                });
+            });
+
+            abrir(pestanas[0].getAttribute("data-panel"));
+        })();
+
+        let carrito = /*[[${carritoInicial}]]*/ [];
+
+        // Los platos con sabores exigen elegir uno antes de agregarse
+        function agregarDesdeTarjeta(boton) {
+            let tarjeta = boton.closest(".menu-card");
+            let selector = tarjeta.querySelector(".sabor-select");
+            let sabor = null;
+            if (selector) {
+                let aviso = tarjeta.querySelector(".sabor-error");
+                if (!selector.value) {
+                    selector.classList.add("invalido");
+                    aviso.hidden = false;
+                    selector.focus();
+                    return;
+                }
+                selector.classList.remove("invalido");
+                aviso.hidden = true;
+                sabor = selector.value;
+            }
+            agregarAlPedido(boton.getAttribute("data-id"), boton.getAttribute("data-nombre"),
+                    boton.getAttribute("data-precio"), sabor);
+        }
+
+        document.querySelectorAll(".sabor-select").forEach(function (selector) {
+            selector.addEventListener("change", function () {
+                selector.classList.remove("invalido");
+                selector.closest(".sabor-selector").querySelector(".sabor-error").hidden = true;
+            });
+        });
+
+        function escapar(texto) {
+            return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function agregarAlPedido(idProducto, nombreProducto, precioProducto, sabor) {
+            let precioNum = parseFloat(precioProducto);
+            let saborItem = sabor || null;
+            // el mismo plato con otro sabor es otra línea del pedido
+            let encontrado = carrito.find(item => item.id === idProducto && (item.sabor || null) === saborItem);
+            if (encontrado) {
+                encontrado.cantidad += 1;
+            } else {
+                carrito.push({id: idProducto, nombre: nombreProducto, precio: precioNum, cantidad: 1, sabor: saborItem});
+            }
+            actualizarVistaPedido();
+        }
+
+        function cambiarCantidad(index, delta) {
+            carrito[index].cantidad += delta;
+            if (carrito[index].cantidad <= 0) {
+                carrito.splice(index, 1);
+            }
+            actualizarVistaPedido();
+        }
+
+        function actualizarVistaPedido() {
+            let contenedor = document.getElementById("listaResumenPedido");
+            let subtotalMonto = document.getElementById("subtotalMonto");
+            let contador = document.getElementById("pedidoContador");
+            let btnCancelar = document.getElementById("btnCancelarPedido");
+            let btnConfirmar = document.getElementById("btnConfirmarPedido");
+
+            let totalItems = carrito.reduce(function (acc, item) {
+                return acc + item.cantidad;
+            }, 0);
+            contador.innerText = totalItems + (totalItems === 1 ? " producto" : " productos");
+
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<p class="pedido-vacio">No hay productos agregados</p>';
+                subtotalMonto.innerText = "$0.00";
+                btnCancelar.disabled = true;
+                btnConfirmar.disabled = true;
+                return;
+            }
+
+            btnCancelar.disabled = false;
+            btnConfirmar.disabled = false;
+
+            let html = "";
+            let subtotal = 0;
+
+            carrito.forEach(function (item, index) {
+                let totalItem = item.precio * item.cantidad;
+                subtotal += totalItem;
+                html += '<div class="pedido-item">'
+                        + '<div class="pedido-item-info">'
+                        + '<span class="pedido-item-nombre">' + escapar(item.nombre) + (item.sabor ? ' <small>(' + escapar(item.sabor) + ')</small>' : '') + '</span>'
+                        + '<span class="pedido-item-precio">$' + totalItem.toLocaleString('es-CO', {minimumFractionDigits: 2}) + '</span>'
+                        + '</div>'
+                        + '<div class="pedido-item-cantidad">'
+                        + '<button type="button" onclick="cambiarCantidad(' + index + ', -1)">-</button>'
+                        + '<span>' + item.cantidad + '</span>'
+                        + '<button type="button" onclick="cambiarCantidad(' + index + ', 1)">+</button>'
+                        + '</div>'
+                        + '</div>';
+            });
+
+            contenedor.innerHTML = html;
+            subtotalMonto.innerText = "$" + subtotal.toLocaleString('es-CO', {minimumFractionDigits: 2});
+        }
+
+        function limpiarPedido() {
+            if (carrito.length === 0) {
+                return;
+            }
+            if (confirm("¿Seguro que quieres vaciar tu pedido? Se eliminarán todos los platos que agregaste.")) {
+                carrito = [];
+                actualizarVistaPedido();
+            }
+        }
+
+        function confirmarPedido() {
+            if (carrito.length === 0) {
+                alert("Agrega al menos un plato antes de continuar.");
+                return;
+            }
+            let serializado = carrito.map(function (item) {
+                return item.id + ":" + item.cantidad + (item.sabor ? ":" + encodeURIComponent(item.sabor) : "");
+            }).join(",");
+
+            document.getElementById("carritoDataInput").value = serializado;
+            document.getElementById("formConfirmarPedido").submit();
+        }
+
+        actualizarVistaPedido();
+    </script>
+
+</body>
+</html>

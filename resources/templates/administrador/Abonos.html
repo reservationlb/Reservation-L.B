@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Abonos (Admin)')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Abonos</h1>
+        <p class="admin-subtitle">Todos los abonos registrados por los clientes al confirmar sus reservas.</p>
+
+        <div class="admin-panel">
+            <table class="admin-tabla">
+                <thead>
+                    <tr><th>#</th><th>Cliente</th><th>Reserva</th><th>Fecha del evento</th><th>Medio de pago</th><th>Referencia</th><th>Valor abonado</th><th>Fecha del abono</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                    <th:block th:if="${abonos != null and !abonos.isEmpty()}">
+                    <tr th:each="a : ${abonos}">
+                        <td th:text="'#' + ${a['id_abono']}"></td>
+                        <td th:text="${a['cliente']}"></td>
+                        <td>
+                            <a th:href="@{/FacturaServlet(id=${a['id_reserva']})}" th:text="'#' + ${a['id_reserva']}"></a>
+                        </td>
+                        <td th:text="${a['fecha_evento']}"></td>
+                        <td th:text="${a['medio_pago']}"></td>
+                        <td th:text="${a['referencia']}"></td>
+                        <td th:text="'$' + ${a['valor_abono']}"></td>
+                        <td th:text="${a['fecha_abono']}"></td>
+                        <td><span class="badge badge-activo" th:text="${a['estado']}"></span></td>
+                    </tr>
+                    </th:block>
+                    <tr th:unless="${abonos != null and !abonos.isEmpty()}"><td colspan="9">Todavía no se ha registrado ningún abono.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

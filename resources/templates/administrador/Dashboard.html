@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Dashboard Admin')}"></head>
+<body>
+
+<header th:replace="~{fragments/admin :: nav}"></header>
+<div class="admin-layout">
+    <aside th:replace="~{fragments/admin :: sidebar(${seccionActiva})}"></aside>
+    <main class="admin-content">
+
+        <h1>Dashboard General</h1>
+        <p class="admin-subtitle">Resumen del estado actual del restaurante.</p>
+
+        <div class="metricas-grid">
+            <div class="metrica-card">
+                <div class="valor" th:text="${pedidosHoy != null ? pedidosHoy : 0}">0</div>
+                <div class="etiqueta">Pedidos hoy</div>
+            </div>
+            <div class="metrica-card">
+                <div class="valor" th:text="'$' + ${ventasHoy != null ? @formato.moneda(ventasHoy) : '0'}">$0</div>
+                <div class="etiqueta">Ventas hoy</div>
+            </div>
+            <div class="metrica-card">
+                <div class="valor" th:text="${pendientes != null ? pendientes : 0}">0</div>
+                <div class="etiqueta">Reservas pendientes</div>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2>Últimos pedidos</h2>
+                <a th:href="@{/AdminReservasServlet}" class="btn-mini secundario">Ver todos</a>
+            </div>
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Evento</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${ultimosPedidos}">
+                        <td th:text="'#' + ${p['id_reserva']}"></td>
+                        <td th:text="${p['cliente']}"></td>
+                        <td th:text="${p['fecha']}"></td>
+                        <td th:text="${p['evento']}"></td>
+                        <td th:text="'$' + ${p['total']}"></td>
+                        <td><span class="badge" th:classappend="${@formato.claseBadge(p['estado'])}" th:text="${p['estado']}"></span></td>
+                    </tr>
+                    <tr th:if="${ultimosPedidos == null}"><td colspan="6">Aún no hay reservas registradas.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

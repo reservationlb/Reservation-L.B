@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation L.B. - Decoración</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/Wizard.css}">
+</head>
+<body>
+
+    <header th:replace="~{fragments/cliente :: nav}"></header>
+
+    <div th:replace="~{fragments/cliente :: progreso(3)}"></div>
+
+    <main class="wizard-container">
+        <h2 class="wizard-title">Decoración del evento</h2>
+        <p class="wizard-subtitle">Elige la ambientación para tu celebración.</p>
+
+        <div class="wizard-error" th:if="${error != null}" th:text="${error}"></div>
+
+        <form th:action="@{/DecoracionServlet}" method="POST">
+            <input type="hidden" name="idTipoDecoracion" id="idTipoDecoracionInput" th:value="${session.reservaIdTipoDecoracion}">
+
+            <div class="option-grid">
+                <div class="option-card" th:each="td : ${listaDecoraciones}" th:classappend="${session.reservaIdTipoDecoracion == td.idTipoDecoracion} ? 'seleccionada'" th:attr="data-id=${td.idTipoDecoracion}" onclick="seleccionar(this)">
+                    <img th:if="${td.imagen != null and !#strings.isEmpty(#strings.trim(td.imagen))}" th:src="@{'/' + ${td.imagen}}" th:alt="${td.nombreDecoracion}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:0.6rem;">
+                    <h3 th:text="${td.nombreDecoracion}"></h3>
+                    <p th:text="${td.descripcion != null ? td.descripcion : ''}"></p>
+                    <span class="valor" th:text="'$' + ${@formato.moneda(td.valorDecoracion)}"></span>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <a th:href="@{/EventoServlet}" class="btn-secundario">← Volver</a>
+                <button type="submit" class="btn-gold">Siguiente →</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function seleccionar(card) {
+            document.querySelectorAll('.option-card').forEach(function (c) {
+                c.classList.remove('seleccionada');
+            });
+            card.classList.add('seleccionada');
+            document.getElementById('idTipoDecoracionInput').value = card.getAttribute('data-id');
+        }
+    </script>
+
+</body>
+</html>
